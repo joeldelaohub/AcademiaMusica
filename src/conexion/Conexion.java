@@ -30,12 +30,4 @@ public class Conexion {
     public static Connection conectar() throws SQLException{
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
-    
-    public static void main(String[] args) {
-        try(Connection con = Conexion.conectar()) {
-            System.out.println("Conexion Exitosa!");
-        }catch(SQLException e) {
-            e.printStackTrace();
-        }
-    }
 }
