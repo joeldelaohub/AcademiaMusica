@@ -1,0 +1,191 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package dao;
+import java.util.ArrayList;
+import modelo.Pago;
+import modelo.Estudiante;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import conexion.Conexion;
+import modelo.Nivel;
+import java.sql.Types;
+import modelo.EstadoPersona;
+import modelo.Metodo;
+import modelo.Tipo;
+import java.time.LocalDateTime;
+
+/**
+ *
+ * @author joeld
+ */
+public class PagoDAOImpl implements PagoDAO{
+    
+    @Override
+    public ArrayList<Pago> listar() {
+        ArrayList<Pago> pagos = new ArrayList<>();
+        String query = """
+                       SELECT e.id AS estudiante_id, 
+                       e.nombre AS estudiante_nombre, 
+                       e.correo AS estudiante_correo, 
+                       e.telefono AS estudiante_telefono,
+                       e.fecha_inscripcion AS estudiante_fecha_inscripcion,
+                       e.nivel AS estudiante_nivel,
+                       e.tipo AS estudiante_tipo,
+                       e.estado AS estudiante_estado,
+                       p.id AS pago_id,
+                       p.monto AS pago_monto,
+                       p.fecha AS pago_fecha,
+                       p.metodo AS pago_metodo,
+                       p.concepto AS pago_concepto
+                       FROM pago p JOIN estudiante e ON p.id_estudiante = e.id
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query);
+            ResultSet rs = ps.executeQuery()) {
+            
+            while(rs.next()) {
+                Estudiante estudiante = new Estudiante(
+                        rs.getInt("estudiante_id"),
+                        rs.getString("estudiante_nombre"),
+                        rs.getString("estudiante_correo"),
+                        rs.getString("estudiante_telefono"),
+                        rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                        Nivel.valueOf(rs.getString("estudiante_nivel")),
+                        Tipo.valueOf("estudiante_tipo"),
+                        EstadoPersona.valueOf("estudiante_estado")
+                );
+                
+                pagos.add(new Pago(
+                        rs.getInt("pago_id"),
+                        estudiante,
+                        rs.getBigDecimal("pago_monto"),
+                        rs.getObject("pago_fecha", LocalDateTime.class),
+                        Metodo.valueOf("pago_metodo"),
+                        rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
+                ));
+            }
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+        }
+        
+        return pagos;
+    }
+    
+    @Override
+    public boolean insertar(Pago p) {
+        String query = "INSERT INTO instrumento (id_estudiante, monto, fecha, metodo, concepto) VALUES (?,?,?,?,?)";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, p.getEstudiante().getId());
+            ps.setBigDecimal(2, p.getMonto());
+            ps.setObject(3, p.getFecha());
+            ps.setObject(4, p.getMetodo(), Types.OTHER);
+            
+            return ps.executeUpdate() > 0;
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            
+            return false;
+        }
+    }
+    
+    @Override
+    public boolean eliminar(int id) {
+        String query = "DELETE FROM pago WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, id);
+            
+            return ps.executeUpdate() > 0;
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+    
+    @Override
+    public Pago buscarPorId(int id) {
+        String query = """
+                       SELECT e.id AS estudiante_id, 
+                       e.nombre AS estudiante_nombre, 
+                       e.correo AS estudiante_correo, 
+                       e.telefono AS estudiante_telefono,
+                       e.fecha_inscripcion AS estudiante_fecha_inscripcion,
+                       e.nivel AS estudiante_nivel,
+                       e.tipo AS estudiante_tipo,
+                       e.estado AS estudiante_estado,
+                       p.id AS pago_id,
+                       p.monto AS pago_monto,
+                       p.fecha AS pago_fecha,
+                       p.metodo AS pago_metodo,
+                       p.concepto AS pago_concepto
+                       FROM pago p JOIN estudiante e ON p.id_estudiante = e.id
+                       WHERE p.id = ?
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query);
+            ResultSet rs = ps.executeQuery()) {
+            
+            ps.setInt(1, id);
+            
+            if(rs.next()) {
+                Estudiante estudiante = new Estudiante(
+                    rs.getInt("estudiante_id"),
+                    rs.getString("estudiante_nombre"),
+                    rs.getString("estudiante_correo"),
+                    rs.getString("estudiante_telefono"),
+                    rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                    Nivel.valueOf(rs.getString("estudiante_nivel")),
+                    Tipo.valueOf("estudiante_tipo"),
+                    EstadoPersona.valueOf("estudiante_estado")
+                );
+                
+                return new Pago(
+                    rs.getInt("pago_id"),
+                    estudiante,
+                    rs.getBigDecimal("pago_monto"),
+                    rs.getObject("pago_fecha", LocalDateTime.class),
+                    Metodo.valueOf("pago_metodo"),
+                    rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
+                );
+            }
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+        }
+        return null;
+    }
+    
+    @Override
+    public boolean actualizar(Pago p) {
+        String query = """
+                       UPDATE pago SET id_estudiante = ?, monto = ?, fecha = ?, metodo = ?,
+                       concepto = ? WHERE id = ?
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, p.getEstudiante().getId());
+            ps.setBigDecimal(2, p.getMonto());
+            ps.setObject(3, p.getFecha());
+            ps.setObject(4, p.getMetodo(), Types.OTHER);
+            ps.setString(5, p.getConcepto());
+            
+            return ps.executeUpdate() > 0;
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+}

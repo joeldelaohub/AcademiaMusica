@@ -1,0 +1,157 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package dao;
+
+import conexion.Conexion;
+import java.util.ArrayList;
+import modelo.Estudiante;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Date;
+import java.sql.Types;
+import modelo.EstadoPersona;
+import modelo.Nivel;
+import modelo.Tipo;
+/**
+ *
+ * @author joeld
+ */
+public class EstudianteDAOImpl implements EstudianteDAO{
+    
+    @Override
+    public ArrayList<Estudiante> listar() {
+        ArrayList<Estudiante> estudiantes = new ArrayList<>();
+        String query = "SELECT * FROM estudiante";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query);
+            ResultSet rs = ps.executeQuery()) {
+            
+            while(rs.next()) {
+                estudiantes.add(new Estudiante(
+                        rs.getInt("id"),
+                        rs.getString("nombre"),
+                        rs.getString("telefono"),
+                        rs.getString("correo"),
+                        rs.getDate("fecha_inscripcion").toLocalDate(), 
+                        Nivel.valueOf(rs.getString("nivel")),
+                        Tipo.valueOf(rs.getString("tipo")),
+                        EstadoPersona.valueOf( rs.getString("estado"))
+                        )
+                );
+            }
+            
+        }catch(SQLException e) {
+            e.printStackTrace();
+        }
+        
+        return estudiantes;
+    }
+    
+    @Override
+    public boolean insertar(Estudiante e) {
+        String query = """ 
+                       INSERT INTO estudiante (nombre, telefono, correo, fecha_inscripcion, nivel, tipo, estado) 
+                       VALUES (?, ?, ?, ?, ?, ?, ?)
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, e.getNombre());
+            ps.setString(2, e.getTelefono());
+            ps.setString(3, e.getCorreo());
+            ps.setDate(4, Date.valueOf(e.getFechaInscripcion()));
+            ps.setObject(5, e.getNivel(), Types.OTHER);
+            ps.setObject(6, e.getTipo(), Types.OTHER);
+            ps.setObject(7, e.getEstado(), Types.OTHER);
+            
+            return ps.executeUpdate() > 0;
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+    
+    @Override
+    public boolean eliminar(int id) {
+        String query = "DELETE FROM estudiante WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, id);
+            
+            return ps.executeUpdate() > 0;
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+    
+    @Override
+    public Estudiante buscarPorId(int id) {
+        Estudiante e = null;
+        String query = "SELECT * FROM estudiante WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query);
+            ResultSet rs = ps.executeQuery()) {
+            
+            ps.setInt(1, id);
+            
+            if(rs.next()) {
+                return new Estudiante(
+                    rs.getInt("id"),
+                    rs.getString("nombre"),
+                    rs.getString("telefono"),
+                    rs.getString("correo"),
+                    rs.getDate("fecha_inscripcion").toLocalDate(), 
+                    Nivel.valueOf(rs.getString("nivel")),
+                    Tipo.valueOf(rs.getString("tipo")),
+                    EstadoPersona.valueOf( rs.getString("estado"))
+                );
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            
+        }
+        
+        return e;
+    }
+    
+    
+    @Override
+    public boolean actualizar(Estudiante e) {
+        String query = """
+                       UPDATE estudiante SET nombre = ?, telefono = ?, correo = ?,
+                       fecha_inscripcion = ?, nivel = ?, tipo = ?, estado = ?
+                       WHERE id = ?
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, e.getNombre());
+            ps.setString(2, e.getTelefono());
+            ps.setString(3, e.getCorreo());
+            ps.setDate(4, Date.valueOf(e.getFechaInscripcion()));
+            ps.setObject(5, e.getNivel(), Types.OTHER);
+            ps.setObject(6, e.getTipo(), Types.OTHER);
+            ps.setObject(7, e.getEstado(), Types.OTHER);
+            ps.setInt(8, e.getId());
+            
+            return ps.executeUpdate() > 0;
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+}

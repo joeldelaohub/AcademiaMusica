@@ -16,16 +16,16 @@ public class Estudiante extends Persona{
     private Tipo tipo;
     private EstadoPersona estado;
 
-    public Estudiante(int id, String nombre, String correo, LocalDate fechaInscripcion, Nivel nivel, Tipo tipo, EstadoPersona estado) {
-        super(id, nombre, correo);
+    public Estudiante(int id, String nombre, String correo,String telefono, LocalDate fechaInscripcion, Nivel nivel, Tipo tipo, EstadoPersona estado) {
+        super(id, nombre, correo, telefono);
         this.fechaInscripcion = fechaInscripcion;
         this.nivel = nivel;
         this.tipo = tipo;
         this.estado = estado;
     }
 
-    public Estudiante(String nombre, String correo, LocalDate fechaInscripcion, Nivel nivel, Tipo tipo, EstadoPersona estado) {
-        super(nombre, correo);
+    public Estudiante(String nombre, String correo, String telefono, LocalDate fechaInscripcion, Nivel nivel, Tipo tipo, EstadoPersona estado) {
+        super(nombre, correo, telefono);
         this.fechaInscripcion = fechaInscripcion;
         this.nivel = nivel;
         this.tipo = tipo;

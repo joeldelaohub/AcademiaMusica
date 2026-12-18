@@ -26,7 +26,8 @@ public class Clase {
     private BigDecimal montoCobrado;
 
     public Clase(int id, Estudiante estudiante, Profesor profesor, Instrumento instrumento, 
-            LocalDate fecha, LocalTime horaInicio, int duracion, EstadoClase estado) {
+            LocalDate fecha, LocalTime horaInicio, int duracion, EstadoClase estado,
+            LocalDateTime fechaCancelacion, BigDecimal montoCobrado) {
         this.id = id;
         this.estudiante = estudiante;
         this.profesor = profesor;
@@ -35,10 +36,13 @@ public class Clase {
         this.horaInicio = horaInicio;
         this.duracion = duracion;
         this.estado = estado;
+        this.fechaCancelacion = fechaCancelacion;
+        this.montoCobrado = montoCobrado;
     }
 
     public Clase(Estudiante estudiante, Profesor profesor, Instrumento instrumento, 
-            LocalDate fecha, LocalTime horaInicio, int duracion, EstadoClase estado) {
+            LocalDate fecha, LocalTime horaInicio, int duracion, EstadoClase estado,
+            LocalDateTime fechaCancelacion, BigDecimal montoCobrado) {
         this.estudiante = estudiante;
         this.profesor = profesor;
         this.instrumento = instrumento;
@@ -46,6 +50,8 @@ public class Clase {
         this.horaInicio = horaInicio;
         this.duracion = duracion;
         this.estado = estado;
+        this.fechaCancelacion = fechaCancelacion;
+        this.montoCobrado = montoCobrado;
     }
 
     public int getId() {

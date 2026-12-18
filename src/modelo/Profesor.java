@@ -14,14 +14,14 @@ public class Profesor extends Persona{
     private BigDecimal tarifaHora;
     private EstadoPersona estado;
 
-    public Profesor(int id, String nombre, String correo, BigDecimal tarifaHora, EstadoPersona estado) {
-        super(id, nombre, correo);
+    public Profesor(int id, String nombre, String correo, String telefono, BigDecimal tarifaHora, EstadoPersona estado) {
+        super(id, nombre, correo, telefono);
         this.tarifaHora = tarifaHora;
         this.estado = estado;
     }
 
-    public Profesor( String nombre, String correo, BigDecimal tarifaHora, EstadoPersona estado) {
-        super(nombre, correo);
+    public Profesor( String nombre, String correo, String telefono, BigDecimal tarifaHora, EstadoPersona estado) {
+        super(nombre, correo, telefono);
         this.tarifaHora = tarifaHora;
         this.estado = estado;
     }
