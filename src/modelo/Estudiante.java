@@ -11,7 +11,7 @@ import java.time.LocalDate;
  * @author joeld
  */
 public class Estudiante extends Persona{
-    private LocalDate fechaInscripcion;
+    private final LocalDate fechaInscripcion;
     private Nivel nivel;
     private Tipo tipo;
     private EstadoPersona estado;
@@ -24,20 +24,16 @@ public class Estudiante extends Persona{
         this.estado = estado;
     }
 
-    public Estudiante(String nombre, String correo, String telefono, LocalDate fechaInscripcion, Nivel nivel, Tipo tipo, EstadoPersona estado) {
+    public Estudiante(String nombre, String correo, String telefono, Nivel nivel, Tipo tipo) {
         super(nombre, correo, telefono);
-        this.fechaInscripcion = fechaInscripcion;
+        this.fechaInscripcion = LocalDate.now();
         this.nivel = nivel;
         this.tipo = tipo;
-        this.estado = estado;
+        this.estado = EstadoPersona.ACTIVO;
     }
 
     public LocalDate getFechaInscripcion() {
         return fechaInscripcion;
-    }
-
-    public void setFechaInscripcion(LocalDate fechaInscripcion) {
-        this.fechaInscripcion = fechaInscripcion;
     }
 
     public Nivel getNivel() {

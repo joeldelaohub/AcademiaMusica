@@ -5,6 +5,7 @@
 package dao;
 
 import java.util.ArrayList;
+import modelo.EstadoPersona;
 import modelo.Estudiante;
 
 /**
@@ -14,7 +15,9 @@ import modelo.Estudiante;
 public interface EstudianteDAO {
     ArrayList<Estudiante> listar();
     Estudiante buscarPorId(int id);
+    Estudiante buscarPorCorreo(String correo);
     boolean insertar(Estudiante u);
     boolean actualizar(Estudiante u);
     boolean eliminar(int id);
+    boolean cambiarEstado(EstadoPersona estado, Estudiante e);
 }

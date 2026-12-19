@@ -66,9 +66,9 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             ps.setString(2, e.getTelefono());
             ps.setString(3, e.getCorreo());
             ps.setDate(4, Date.valueOf(e.getFechaInscripcion()));
-            ps.setObject(5, e.getNivel(), Types.OTHER);
-            ps.setObject(6, e.getTipo(), Types.OTHER);
-            ps.setObject(7, e.getEstado(), Types.OTHER);
+            ps.setString(5, e.getNivel().name());
+            ps.setString(6, e.getTipo().name());
+            ps.setString(7, e.getEstado().name());
             
             return ps.executeUpdate() > 0;
             
@@ -126,6 +126,40 @@ public class EstudianteDAOImpl implements EstudianteDAO{
         return e;
     }
     
+    @Override
+    public Estudiante buscarPorCorreo(String correo) {
+        String query = "SELECT * FROM estudiante WHERE correo = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, correo);
+            
+            try(ResultSet rs = ps.executeQuery()) {
+            
+                if(rs.next()) {
+                    return new Estudiante(
+                        rs.getInt("id"),
+                        rs.getString("nombre"),
+                        rs.getString("telefono"),
+                        rs.getString("correo"),
+                        rs.getDate("fecha_inscripcion").toLocalDate(), 
+                        Nivel.valueOf(rs.getString("nivel")),
+                        Tipo.valueOf(rs.getString("tipo")),
+                        EstadoPersona.valueOf( rs.getString("estado"))
+                    );
+                }
+            }catch(SQLException e) {
+                e.printStackTrace();
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            
+        }
+        
+        return null;
+    }
     
     @Override
     public boolean actualizar(Estudiante e) {
@@ -149,6 +183,23 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             
             return ps.executeUpdate() > 0;
             
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+    
+    @Override
+    public boolean cambiarEstado(EstadoPersona estado, Estudiante e) {
+        String query = "UPDATE estudiante SET estado = ? WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, estado.name());
+            ps.setInt(2, e.getId());
+            
+            return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
             return false;

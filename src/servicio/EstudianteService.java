@@ -1,0 +1,93 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package servicio;
+
+import dao.EstudianteDAO;
+import modelo.EstadoPersona;
+import modelo.Estudiante;
+/**
+ *
+ * @author joeld
+ */
+public class EstudianteService {
+    private final EstudianteDAO estudianteDAO;
+
+    public EstudianteService(EstudianteDAO estudianteDAO) {
+        this.estudianteDAO = estudianteDAO;
+    }
+    
+    public void registrarEstudiante(Estudiante e) throws ReglaNegocioException {
+        String nombreLimpio = e.getNombre().trim();
+        String correoLimpio = e.getCorreo().trim();
+        String telefonoLimpio = e.getTelefono().trim();
+        
+        if(nombreLimpio.isEmpty())
+            throw new ReglaNegocioException("El nombre no puede estar vacio");
+        
+        if(correoLimpio.isEmpty())
+            throw new ReglaNegocioException("El correo no puede estar vacio");
+        
+        if(telefonoLimpio.isEmpty())
+            throw new ReglaNegocioException("El telefono no puede estar vacio");
+        
+        Estudiante estudianteEncontrado = estudianteDAO.buscarPorCorreo(correoLimpio);
+        
+        if(estudianteEncontrado != null)
+            throw new ReglaNegocioException("Ya existe un estudiante con ese correo");
+        
+        if(!correoLimpio.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
+            throw new ReglaNegocioException("Correo Invalido. Escribe nuevamente tu correo");
+        
+        
+        if(!estudianteDAO.insertar(new Estudiante(nombreLimpio, correoLimpio, 
+                telefonoLimpio, e.getNivel(), e.getTipo())))
+            throw new ReglaNegocioException("No se pudo registrar el Estudiante.");
+            
+    }
+    
+    public void actualizarEstudiante(Estudiante e) throws ReglaNegocioException {
+        String nombreLimpio = e.getNombre().trim();
+        String correoLimpio = e.getCorreo().trim();
+        String telefonoLimpio = e.getTelefono().trim();
+        
+        if(nombreLimpio.isEmpty())
+            throw new ReglaNegocioException("El nombre no puede estar vacio");
+        
+        if(correoLimpio.isEmpty())
+            throw new ReglaNegocioException("El correo no puede estar vacio");
+        
+        if(telefonoLimpio.isEmpty())
+            throw new ReglaNegocioException("El telefono no puede estar vacio");
+        
+        Estudiante estudianteEncontrado = estudianteDAO.buscarPorCorreo(correoLimpio);
+        
+        if(estudianteEncontrado != null)
+            throw new ReglaNegocioException("Ya existe un estudiante con ese correo");
+        
+        if(!correoLimpio.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
+            throw new ReglaNegocioException("Correo Invalido. Escribe nuevamente tu correo");
+        
+        
+        if(!estudianteDAO.actualizar(new Estudiante(nombreLimpio, correoLimpio, 
+                telefonoLimpio, e.getNivel(), e.getTipo())))
+            throw new ReglaNegocioException("No se pudo registrar el Estudiante.");
+    }
+    
+    public void desactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException {
+        if(!e.getEstado().equals(EstadoPersona.INACTIVO))
+            throw new ReglaNegocioException("No puede desactivar un estudiante inactivo");
+        
+        if(!estudianteDAO.cambiarEstado(estadoNuevo, e))
+            throw new ReglaNegocioException("No se pudo actualizar el estado.");
+    }
+    
+    public void reactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException {
+        if(!e.getEstado().equals(EstadoPersona.ACTIVO))
+            throw new ReglaNegocioException("No puede activar un estudiante activo");
+        
+        if(!estudianteDAO.cambiarEstado(estadoNuevo, e))
+            throw new ReglaNegocioException("No se pudo actualizar el estado.");
+    }
+}
