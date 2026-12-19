@@ -5,6 +5,7 @@
 package servicio;
 
 import dao.InstrumentoDAO;
+import java.util.ArrayList;
 import modelo.Instrumento;
 
 /**
@@ -16,6 +17,10 @@ public class InstrumentoService {
 
     public InstrumentoService(InstrumentoDAO instrumentoDAO) {
         this.instrumentoDAO = instrumentoDAO;
+    }
+    
+    public ArrayList<Instrumento> mostrarInstrumentos() {
+        return instrumentoDAO.listar();
     }
     
     public void agregarInstrumento(String nombre) throws ReglaNegocioException{
