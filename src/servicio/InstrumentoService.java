@@ -1,0 +1,41 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package servicio;
+
+import dao.InstrumentoDAO;
+import modelo.Instrumento;
+
+/**
+ *
+ * @author joeld
+ */
+public class InstrumentoService {
+    private final InstrumentoDAO instrumentoDAO;
+
+    public InstrumentoService(InstrumentoDAO instrumentoDAO) {
+        this.instrumentoDAO = instrumentoDAO;
+    }
+    
+    public void agregarInstrumento(String nombre) throws ReglaNegocioException{
+        
+        String nombreLimpio = nombre.trim();
+        
+        if(nombreLimpio.isEmpty() || nombreLimpio == null)
+            throw new ReglaNegocioException("El nombre no puede estar vacio");
+        
+        Instrumento i = instrumentoDAO.buscarPorNombre(nombreLimpio);
+        
+        if(i != null) {
+            if(i.getNombre().equalsIgnoreCase(nombreLimpio))
+                throw new ReglaNegocioException("Ya existe el instrumento " +  nombreLimpio);
+        }
+        
+        if(!nombreLimpio.matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s.-]+$"))
+            throw new ReglaNegocioException("El nombre no puede contener numeros o caracteres Especiales");
+        
+        if(!instrumentoDAO.insertar(new Instrumento(nombreLimpio)))
+                throw new ReglaNegocioException("No se pudo registrar el Instrumento.");
+    }
+}

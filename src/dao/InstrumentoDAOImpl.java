@@ -51,6 +51,7 @@ public class InstrumentoDAOImpl implements InstrumentoDAO{
             ps.setString(1, i.getNombre());
             
             return ps.executeUpdate() > 0;
+            
         }catch(SQLException ex) {
             ex.printStackTrace();
             
@@ -86,6 +87,31 @@ public class InstrumentoDAOImpl implements InstrumentoDAO{
             
             if(rs.next()) {
                 return new Instrumento(rs.getInt("id"), rs.getString("nombre"));
+            }
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+        }
+        
+        return null;
+    }
+    
+    @Override
+    public Instrumento buscarPorNombre(String nombre) {
+        String query = "SELECT * FROM instrumento WHERE nombre = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, nombre);
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                
+                if(rs.next()) {
+                    return new Instrumento(rs.getInt("id"), rs.getString("nombre"));
+                }
+                
+            }catch(SQLException ex) {
+                ex.printStackTrace();
             }
         }catch(SQLException ex) {
             ex.printStackTrace();

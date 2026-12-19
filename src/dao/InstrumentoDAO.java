@@ -14,6 +14,7 @@ import modelo.Instrumento;
 public interface InstrumentoDAO {
     ArrayList<Instrumento> listar();
     Instrumento buscarPorId(int id);
+    Instrumento buscarPorNombre(String nombre);
     boolean insertar(Instrumento i);
     boolean actualizar(Instrumento i);
     boolean eliminar(int id);
