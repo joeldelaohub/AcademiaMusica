@@ -7,6 +7,7 @@ package dao;
 import java.util.ArrayList;
 import modelo.EstadoPersona;
 import modelo.Estudiante;
+import modelo.Nivel;
 
 /**
  *
@@ -20,4 +21,5 @@ public interface EstudianteDAO {
     boolean actualizar(Estudiante u);
     boolean eliminar(int id);
     boolean cambiarEstado(EstadoPersona estado, Estudiante e);
+    boolean subirNivel(Nivel nivelNuevo, Estudiante e);
 }

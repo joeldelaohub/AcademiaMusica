@@ -205,4 +205,22 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             return false;
         }
     }
+    
+    @Override
+    public boolean subirNivel(Nivel nivelNuevo, Estudiante e) {
+        String query = "UPDATE estudiante SET nivel = ? WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, nivelNuevo.name());
+            ps.setInt(2, e.getId());
+            
+            return ps.executeUpdate() > 0;
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
 }

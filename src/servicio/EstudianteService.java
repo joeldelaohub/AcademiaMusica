@@ -7,6 +7,7 @@ package servicio;
 import dao.EstudianteDAO;
 import modelo.EstadoPersona;
 import modelo.Estudiante;
+import modelo.Nivel;
 /**
  *
  * @author joeld
@@ -72,11 +73,11 @@ public class EstudianteService {
         
         if(!estudianteDAO.actualizar(new Estudiante(nombreLimpio, correoLimpio, 
                 telefonoLimpio, e.getNivel(), e.getTipo())))
-            throw new ReglaNegocioException("No se pudo registrar el Estudiante.");
+            throw new ReglaNegocioException("No se pudo actualizar el Estudiante.");
     }
     
     public void desactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException {
-        if(!e.getEstado().equals(EstadoPersona.INACTIVO))
+        if(e.getEstado().equals(EstadoPersona.INACTIVO))
             throw new ReglaNegocioException("No puede desactivar un estudiante inactivo");
         
         if(!estudianteDAO.cambiarEstado(estadoNuevo, e))
@@ -84,10 +85,39 @@ public class EstudianteService {
     }
     
     public void reactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException {
-        if(!e.getEstado().equals(EstadoPersona.ACTIVO))
+        if(e.getEstado().equals(EstadoPersona.ACTIVO))
             throw new ReglaNegocioException("No puede activar un estudiante activo");
         
         if(!estudianteDAO.cambiarEstado(estadoNuevo, e))
             throw new ReglaNegocioException("No se pudo actualizar el estado.");
+    }
+    
+    public void subirIntermedio(Nivel nivelNuevo, Estudiante e) throws ReglaNegocioException {
+        if(nivelNuevo.equals(e.getNivel()))
+            throw new ReglaNegocioException("Ya es Intermedio.");
+        
+        if(e.getNivel().equals(Nivel.INTERMEDIO) && nivelNuevo.equals(Nivel.PRINCIPIANTE))
+            throw new ReglaNegocioException("Un Estudiante intermedio no puede pasar a Principiante");
+        
+        
+        if(!estudianteDAO.subirNivel(nivelNuevo, e))
+            throw new ReglaNegocioException("No se pudo subir de Nivel.");
+    }
+    
+     public void subirAvanzado(Nivel nivelNuevo, Estudiante e) throws ReglaNegocioException {
+        if(e.getNivel().equals(Nivel.PRINCIPIANTE))
+                throw new ReglaNegocioException("Un Estudiante Principiante no puede pasar a Avanzado");
+            
+        if(nivelNuevo.equals(e.getNivel()))
+            throw new ReglaNegocioException("Ya es Avanzado.");
+        
+        if(e.getNivel().equals(Nivel.AVANZADO) && nivelNuevo.equals(Nivel.PRINCIPIANTE))
+            throw new ReglaNegocioException("Un Estudiante avanzado no puede pasar a Principiante");
+        
+        if(e.getNivel().equals(Nivel.AVANZADO) && nivelNuevo.equals(Nivel.INTERMEDIO))
+            throw new ReglaNegocioException("Un Estudiante avanzado no puede pasar a Intermedio");
+        
+        if(!estudianteDAO.subirNivel(nivelNuevo, e))
+            throw new ReglaNegocioException("No se pudo subir de Nivel.");
     }
 }
