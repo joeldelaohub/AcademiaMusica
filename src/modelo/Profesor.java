@@ -20,10 +20,10 @@ public class Profesor extends Persona{
         this.estado = estado;
     }
 
-    public Profesor( String nombre, String correo, String telefono, BigDecimal tarifaHora, EstadoPersona estado) {
+    public Profesor( String nombre, String correo, String telefono, BigDecimal tarifaHora) {
         super(nombre, correo, telefono);
         this.tarifaHora = tarifaHora;
-        this.estado = estado;
+        this.estado = EstadoPersona.ACTIVO;
     }
 
     public BigDecimal getTarifaHora() {

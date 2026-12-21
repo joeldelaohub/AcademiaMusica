@@ -80,13 +80,14 @@ public class InstrumentoDAOImpl implements InstrumentoDAO{
         String query = "SELECT * FROM instrumento WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
-            PreparedStatement ps = con.prepareStatement(query);
-            ResultSet rs = ps.executeQuery()) {
+            PreparedStatement ps = con.prepareStatement(query)) {
             
             ps.setInt(1, id);
             
-            if(rs.next()) {
-                return new Instrumento(rs.getInt("id"), rs.getString("nombre"));
+            try(ResultSet rs = ps.executeQuery()) {
+                if(rs.next()) {
+                    return new Instrumento(rs.getInt("id"), rs.getString("nombre"));
+                }
             }
         }catch(SQLException ex) {
             ex.printStackTrace();
