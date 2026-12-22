@@ -15,14 +15,14 @@ import modelo.Profesor;
  * @author joeld
  */
 public interface ProfesorDAO {
-    ArrayList<Profesor> listar();
-    Profesor buscarPorId(int id);
-    Profesor buscarPorCorreo(String correo);
-    boolean insertar(Profesor p);
-    boolean actualizar(Profesor p);
-    boolean actualizarTarifaHora(BigDecimal nuevoValor, Profesor p);
-    boolean eliminar(int id);
-    boolean cambiarEstado(EstadoPersona estado, Profesor p);
-    boolean asignarInstrumento(Profesor p, Instrumento i);
-    ArrayList<Instrumento> listarInstrumentosProfesor(Profesor p);
+    ArrayList<Profesor> listar()throws AccesoDatosException;
+    Profesor buscarPorId(int id) throws AccesoDatosException;
+    Profesor buscarPorCorreo(String correo)throws AccesoDatosException;
+    boolean insertar(Profesor p)throws AccesoDatosException;
+    boolean actualizar(Profesor p) throws AccesoDatosException;
+    boolean actualizarTarifaHora(BigDecimal nuevoValor, Profesor p)throws AccesoDatosException;
+    boolean eliminar(int id)throws AccesoDatosException;
+    boolean cambiarEstado(EstadoPersona estado, Profesor p) throws AccesoDatosException;
+    boolean asignarInstrumento(Profesor p, Instrumento i)throws AccesoDatosException;
+    ArrayList<Instrumento> listarInstrumentosProfesor(Profesor p) throws AccesoDatosException;
 }

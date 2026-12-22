@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
 public class PagoDAOImpl implements PagoDAO{
     
     @Override
-    public ArrayList<Pago> listar() {
+    public ArrayList<Pago> listar() throws AccesoDatosException{
         ArrayList<Pago> pagos = new ArrayList<>();
         String query = """
                        SELECT e.id AS estudiante_id, 
@@ -73,13 +73,14 @@ public class PagoDAOImpl implements PagoDAO{
             }
         }catch(SQLException ex) {
             ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de pagos. Intentelo mas tarde", ex);
         }
         
         return pagos;
     }
     
     @Override
-    public boolean insertar(Pago p) {
+    public boolean insertar(Pago p) throws AccesoDatosException {
         String query = "INSERT INTO pago (id_estudiante, monto, fecha, metodo) VALUES (?,?,?,?)";
         
         try(Connection con = Conexion.conectar();
@@ -93,13 +94,12 @@ public class PagoDAOImpl implements PagoDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
-            
-            return false;
+            throw new AccesoDatosException("No se pudo registrar el pago. Intentelo mas tarde", ex);
         }
     }
     
     @Override
-    public boolean eliminar(int id) {
+    public boolean eliminar(int id) throws AccesoDatosException{
         String query = "DELETE FROM pago WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
@@ -110,12 +110,12 @@ public class PagoDAOImpl implements PagoDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo eliminar el pago. Intentelo mas tarde", ex);
         }
     }
     
     @Override
-    public Pago buscarPorId(int id) {
+    public Pago buscarPorId(int id) throws AccesoDatosException {
         String query = """
                        SELECT e.id AS estudiante_id, 
                        e.nombre AS estudiante_nombre, 
@@ -135,40 +135,42 @@ public class PagoDAOImpl implements PagoDAO{
                        """;
         
         try(Connection con = Conexion.conectar();
-            PreparedStatement ps = con.prepareStatement(query);
-            ResultSet rs = ps.executeQuery()) {
+            PreparedStatement ps = con.prepareStatement(query)) {
             
             ps.setInt(1, id);
             
-            if(rs.next()) {
-                Estudiante estudiante = new Estudiante(
-                    rs.getInt("estudiante_id"),
-                    rs.getString("estudiante_nombre"),
-                    rs.getString("estudiante_correo"),
-                    rs.getString("estudiante_telefono"),
-                    rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
-                    Nivel.valueOf(rs.getString("estudiante_nivel")),
-                    Tipo.valueOf("estudiante_tipo"),
-                    EstadoPersona.valueOf("estudiante_estado")
-                );
-                
-                return new Pago(
-                    rs.getInt("pago_id"),
-                    estudiante,
-                    rs.getBigDecimal("pago_monto"),
-                    rs.getObject("pago_fecha", LocalDateTime.class),
-                    Metodo.valueOf("pago_metodo"),
-                    rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
-                );
+            try(ResultSet rs = ps.executeQuery()) {
+                if(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                        rs.getInt("estudiante_id"),
+                        rs.getString("estudiante_nombre"),
+                        rs.getString("estudiante_correo"),
+                        rs.getString("estudiante_telefono"),
+                        rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                        Nivel.valueOf(rs.getString("estudiante_nivel")),
+                        Tipo.valueOf("estudiante_tipo"),
+                        EstadoPersona.valueOf("estudiante_estado")
+                    );
+
+                    return new Pago(
+                        rs.getInt("pago_id"),
+                        estudiante,
+                        rs.getBigDecimal("pago_monto"),
+                        rs.getObject("pago_fecha", LocalDateTime.class),
+                        Metodo.valueOf("pago_metodo"),
+                        rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
+                    );
+                }
             }
         }catch(SQLException ex) {
             ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener el pago. Intentelo mas tarde", ex);
         }
         return null;
     }
     
     @Override
-    public boolean actualizar(Pago p) {
+    public boolean actualizar(Pago p) throws AccesoDatosException {
         String query = """
                        UPDATE pago SET id_estudiante = ?, monto = ?, fecha = ?, metodo = ?,
                        concepto = ? WHERE id = ?
@@ -187,7 +189,7 @@ public class PagoDAOImpl implements PagoDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo actualizar el pago. Intentelo mas tarde", ex);
         }
     }
     

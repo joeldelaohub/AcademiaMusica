@@ -12,10 +12,10 @@ import modelo.Instrumento;
  * @author joeld
  */
 public interface InstrumentoDAO {
-    ArrayList<Instrumento> listar();
-    Instrumento buscarPorId(int id);
-    Instrumento buscarPorNombre(String nombre);
-    boolean insertar(Instrumento i);
-    boolean actualizar(Instrumento i);
-    boolean eliminar(int id);
+    ArrayList<Instrumento> listar() throws AccesoDatosException;
+    Instrumento buscarPorId(int id) throws AccesoDatosException;
+    Instrumento buscarPorNombre(String nombre) throws AccesoDatosException;
+    boolean insertar(Instrumento i) throws AccesoDatosException;
+    boolean actualizar(Instrumento i) throws AccesoDatosException;
+    boolean eliminar(int id)throws AccesoDatosException;
 }

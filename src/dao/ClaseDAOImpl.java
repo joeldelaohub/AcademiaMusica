@@ -28,7 +28,7 @@ import java.sql.Date;
 public class ClaseDAOImpl implements ClaseDAO{
     
     @Override
-    public ArrayList<Clase> listar() {
+    public ArrayList<Clase> listar() throws AccesoDatosException{
         ArrayList<Clase> clases = new ArrayList<>();
         String query = """
                       SELECT 
@@ -103,13 +103,14 @@ public class ClaseDAOImpl implements ClaseDAO{
             }
         }catch(SQLException ex) {
             ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de clases. Intentelo mas tarde.", ex);
         }
         
         return clases;
     }
     
     @Override
-    public Clase buscarPorId(int id) {
+    public Clase buscarPorId(int id) throws AccesoDatosException {
         String query = """
                       SELECT 
                        c.id AS clase_id,
@@ -142,57 +143,62 @@ public class ClaseDAOImpl implements ClaseDAO{
                        """;
         
         try(Connection con = Conexion.conectar();
-            PreparedStatement ps = con.prepareStatement(query);
-            ResultSet rs = ps.executeQuery()) {
+            PreparedStatement ps = con.prepareStatement(query)) {
             
             ps.setInt(1, id);
             
-            if(rs.next()) {
-                Estudiante estudiante = new Estudiante(
-                        rs.getInt("estudiante_id"),
-                        rs.getString("estudiante_nombre"),
-                        rs.getString("estudiante_correo"),
-                        rs.getString("estudiante_telefono"),
-                        rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
-                        Nivel.valueOf(rs.getString("estudiante_nivel")),
-                        Tipo.valueOf("estudiante_tipo"),
-                        EstadoPersona.valueOf("estudiante_estado")
-                );
+            try(ResultSet rs = ps.executeQuery()) {
                 
-                Profesor profesor = new Profesor(
-                        rs.getInt("profesor_id"),
-                        rs.getString("profesor_nombre"),
-                        rs.getString("profesor_correo"),
-                        rs.getString("profesor_telefono"),
-                        rs.getBigDecimal("profesor_tarifa_hora"),
-                        EstadoPersona.valueOf(rs.getString("profesor_estado"))
-                );
-                
-                Instrumento instrumento = new Instrumento(rs.getInt("instrumento_id"),
-                                rs.getString("instrumento_nombre"));
-                
-                return new Clase(
-                        rs.getInt("clase_id"),
-                        estudiante,
-                        profesor,
-                        instrumento,
-                        rs.getDate("clase_fecha").toLocalDate(),
-                        rs.getTime("clase_hora_inicio").toLocalTime(),
-                        rs.getInt("clase_duracion"),
-                        EstadoClase.valueOf(rs.getString("clase_estado")),
-                        rs.getObject("clase_fecha_cancelacion", LocalDateTime.class),
-                        rs.getBigDecimal("clase_monto_cobrado")
+                if(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                            rs.getInt("estudiante_id"),
+                            rs.getString("estudiante_nombre"),
+                            rs.getString("estudiante_correo"),
+                            rs.getString("estudiante_telefono"),
+                            rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                            Nivel.valueOf(rs.getString("estudiante_nivel")),
+                            Tipo.valueOf("estudiante_tipo"),
+                            EstadoPersona.valueOf("estudiante_estado")
                     );
-            }
+
+                    Profesor profesor = new Profesor(
+                            rs.getInt("profesor_id"),
+                            rs.getString("profesor_nombre"),
+                            rs.getString("profesor_correo"),
+                            rs.getString("profesor_telefono"),
+                            rs.getBigDecimal("profesor_tarifa_hora"),
+                            EstadoPersona.valueOf(rs.getString("profesor_estado"))
+                    );
+
+                    Instrumento instrumento = new Instrumento(rs.getInt("instrumento_id"),
+                                    rs.getString("instrumento_nombre"));
+
+                    return new Clase(
+                            rs.getInt("clase_id"),
+                            estudiante,
+                            profesor,
+                            instrumento,
+                            rs.getDate("clase_fecha").toLocalDate(),
+                            rs.getTime("clase_hora_inicio").toLocalTime(),
+                            rs.getInt("clase_duracion"),
+                            EstadoClase.valueOf(rs.getString("clase_estado")),
+                            rs.getObject("clase_fecha_cancelacion", LocalDateTime.class),
+                            rs.getBigDecimal("clase_monto_cobrado")
+                        );
+                } // fin del if
+                
+            } // fin del try interno
+            
         }catch(SQLException ex) {
             ex.printStackTrace();
-        }
+            throw new AccesoDatosException("No se pudo hacer la busqueda", ex);
+        } // fin del catch
         
        return null;
-    }
+    } // fin del metodo buscarPorId
     
     @Override
-    public boolean insertar(Clase c) {
+    public boolean insertar(Clase c) throws AccesoDatosException {
         String query = """
                        INSERT INTO clase 
                        (id_estudiante, id_profesor, id_instrumento, fecha, hora_inicio, duracion, estado, fecha_cancelacion, monto_cobrado) 
@@ -215,13 +221,12 @@ public class ClaseDAOImpl implements ClaseDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
-            
-            return false;
+            throw new AccesoDatosException("No se pudo insertar el dato", ex);
         }
     }
     
     @Override
-    public boolean eliminar(int id) {
+    public boolean eliminar(int id) throws AccesoDatosException {
         String query = "DELETE FROM clase WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
@@ -232,12 +237,12 @@ public class ClaseDAOImpl implements ClaseDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo eliminar el dato", ex);
         }
     }
     
     @Override
-    public boolean actualizar(Clase c) {
+    public boolean actualizar(Clase c) throws AccesoDatosException {
         String query = """
                        UPDATE pago SET 
                        id_estudiante = ?, id_profesor = ?, id_instrumento = ?, fecha = ?,
@@ -264,7 +269,7 @@ public class ClaseDAOImpl implements ClaseDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo actualizar el dato", ex);
         }
     }
     

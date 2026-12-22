@@ -23,7 +23,7 @@ import modelo.Tipo;
 public class EstudianteDAOImpl implements EstudianteDAO{
     
     @Override
-    public ArrayList<Estudiante> listar() {
+    public ArrayList<Estudiante> listar() throws AccesoDatosException{
         ArrayList<Estudiante> estudiantes = new ArrayList<>();
         String query = "SELECT * FROM estudiante";
         
@@ -47,13 +47,14 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             
         }catch(SQLException e) {
             e.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de los Estudiantes. Intentelo mas tarde", e);
         }
         
         return estudiantes;
     }
     
     @Override
-    public boolean insertar(Estudiante e) {
+    public boolean insertar(Estudiante e) throws AccesoDatosException {
         String query = """ 
                        INSERT INTO estudiante (nombre, telefono, correo, fecha_inscripcion, nivel, tipo, estado) 
                        VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -74,12 +75,12 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo registrar al estudiante. Intentelo mas tarde", ex);
         }
     }
     
     @Override
-    public boolean eliminar(int id) {
+    public boolean eliminar(int id) throws AccesoDatosException {
         String query = "DELETE FROM estudiante WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
@@ -90,7 +91,7 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo eliminar al estudiante. Intentelo mas tarde", ex);
         }
     }
     
@@ -127,7 +128,7 @@ public class EstudianteDAOImpl implements EstudianteDAO{
     }
     
     @Override
-    public Estudiante buscarPorCorreo(String correo) {
+    public Estudiante buscarPorCorreo(String correo) throws AccesoDatosException {
         String query = "SELECT * FROM estudiante WHERE correo = ?";
         
         try(Connection con = Conexion.conectar();
@@ -149,20 +150,17 @@ public class EstudianteDAOImpl implements EstudianteDAO{
                         EstadoPersona.valueOf( rs.getString("estado"))
                     );
                 }
-            }catch(SQLException e) {
-                e.printStackTrace();
             }
-            
         }catch(SQLException ex) {
             ex.printStackTrace();
-            
+            throw new AccesoDatosException("No se pudo obtener el Estudiante. Intentelo mas tarde", ex);
         }
         
         return null;
     }
     
     @Override
-    public boolean actualizar(Estudiante e) {
+    public boolean actualizar(Estudiante e) throws AccesoDatosException{
         String query = """
                        UPDATE estudiante SET nombre = ?, telefono = ?, correo = ?,
                        fecha_inscripcion = ?, nivel = ?, tipo = ?, estado = ?
@@ -185,12 +183,12 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo acutalizar al Estudiante. Intentelo mas tarde", ex);
         }
     }
     
     @Override
-    public boolean cambiarEstado(EstadoPersona estado, Estudiante e) {
+    public boolean cambiarEstado(EstadoPersona estado, Estudiante e) throws AccesoDatosException{
         String query = "UPDATE estudiante SET estado = ? WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
@@ -202,12 +200,12 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo cambiar el estado de un Estudiante. Intentelo mas tarde", ex);
         }
     }
     
     @Override
-    public boolean subirNivel(Nivel nivelNuevo, Estudiante e) {
+    public boolean subirNivel(Nivel nivelNuevo, Estudiante e) throws AccesoDatosException {
         String query = "UPDATE estudiante SET nivel = ? WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
@@ -220,7 +218,7 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo subir de nivel al Estudiante. Intentelo mas tarde", ex);
         }
     }
 }

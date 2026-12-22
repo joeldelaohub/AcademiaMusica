@@ -14,12 +14,12 @@ import modelo.Nivel;
  * @author joeld
  */
 public interface EstudianteDAO {
-    ArrayList<Estudiante> listar();
+    ArrayList<Estudiante> listar() throws AccesoDatosException;
     Estudiante buscarPorId(int id) throws AccesoDatosException;
-    Estudiante buscarPorCorreo(String correo);
-    boolean insertar(Estudiante u);
-    boolean actualizar(Estudiante u);
-    boolean eliminar(int id);
-    boolean cambiarEstado(EstadoPersona estado, Estudiante e);
-    boolean subirNivel(Nivel nivelNuevo, Estudiante e);
+    Estudiante buscarPorCorreo(String correo) throws AccesoDatosException;
+    boolean insertar(Estudiante u) throws AccesoDatosException;
+    boolean actualizar(Estudiante u) throws AccesoDatosException;
+    boolean eliminar(int id) throws AccesoDatosException;
+    boolean cambiarEstado(EstadoPersona estado, Estudiante e) throws AccesoDatosException;
+    boolean subirNivel(Nivel nivelNuevo, Estudiante e) throws AccesoDatosException;
 }

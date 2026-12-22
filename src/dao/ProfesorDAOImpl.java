@@ -11,7 +11,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import modelo.EstadoPersona;
 import modelo.Instrumento;
 /**
@@ -20,34 +19,36 @@ import modelo.Instrumento;
  */
 public class ProfesorDAOImpl implements ProfesorDAO{
     @Override
-    public ArrayList<Profesor> listar() {
+    public ArrayList<Profesor> listar() throws AccesoDatosException{
         ArrayList<Profesor> profesores = new ArrayList<>();
         String query = "SELECT * FROM profesores";
         
         try(Connection con = Conexion.conectar();
-            PreparedStatement ps = con.prepareStatement(query);
-            ResultSet rs = ps.executeQuery()) {
+            PreparedStatement ps = con.prepareStatement(query)){
             
-            while(rs.next()) {
-                profesores.add(new Profesor(
-                        rs.getInt("id"),
-                        rs.getString("nombre"),
-                        rs.getString("correo"),
-                        rs.getString("telefono"),
-                        rs.getBigDecimal("tarifa_hora"),
-                        EstadoPersona.valueOf(rs.getString("estado"))
-                ));
+            try( ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    profesores.add(new Profesor(
+                            rs.getInt("id"),
+                            rs.getString("nombre"),
+                            rs.getString("correo"),
+                            rs.getString("telefono"),
+                            rs.getBigDecimal("tarifa_hora"),
+                            EstadoPersona.valueOf(rs.getString("estado"))
+                    ));
+                }
             }
             
         }catch(SQLException ex) {
             ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de profesores", ex);
         }
         
         return profesores;
     }
     
     @Override
-    public boolean insertar(Profesor p) {
+    public boolean insertar(Profesor p) throws AccesoDatosException{
         String query = """
                        INSERT INTO profesor (nombre, correo, tarifa_hora, estado, telefono)
                        VALUES (?,?,?,?,?)
@@ -66,12 +67,12 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo registrar al profesor. Intentelo mas tarde.", ex);
         }
     }
     
     @Override
-    public boolean eliminar(int id) {
+    public boolean eliminar(int id) throws AccesoDatosException{
         String query = "DELETE FROM profesor WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
@@ -83,14 +84,14 @@ public class ProfesorDAOImpl implements ProfesorDAO{
                     
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo eliminar al profesor. Intentelo mas tarde.", ex);
         }
     }
     
     @Override
-    public Profesor buscarPorId(int id) {
+    public Profesor buscarPorId(int id) throws AccesoDatosException {
         String query = "SELECT * FROM profesor WHERE id = ?";
-        
+        Profesor p = null;
         try(Connection con = Conexion.conectar();
             PreparedStatement ps = con.prepareStatement(query)) {
             
@@ -98,8 +99,8 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             
             try(ResultSet rs = ps.executeQuery()) {
             
-                if(rs.next()) {
-                    return new Profesor(
+                if(rs.next())
+                    p = new Profesor(
                             rs.getInt("id"),
                             rs.getString("nombre"),
                             rs.getString("correo"),
@@ -107,19 +108,20 @@ public class ProfesorDAOImpl implements ProfesorDAO{
                             rs.getBigDecimal("tarifa_hora"),
                             EstadoPersona.valueOf(rs.getString("estado"))
                     );
-                }
+                
+                return p;
             }
             
         }catch(SQLException ex) {
             ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener al profesor. Intentelo mas tarde.", ex);
         }
-        
-        return null;
     }
     
     @Override
-    public Profesor buscarPorCorreo(String correo) {
+    public Profesor buscarPorCorreo(String correo) throws AccesoDatosException {
         String query = "SELECT * FROM profesor WHERE correo = ?";
+        Profesor p = null;
         
         try(Connection con = Conexion.conectar();
             PreparedStatement ps = con.prepareStatement(query)) {
@@ -127,8 +129,8 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             ps.setString(1, correo);
             
             try(ResultSet rs = ps.executeQuery()) {
-                if(rs.next()) {
-                    return new Profesor(
+                if(rs.next()) 
+                    p = new Profesor(
                         rs.getInt("id"),
                         rs.getString("nombre"),
                         rs.getString("correo"),
@@ -136,19 +138,19 @@ public class ProfesorDAOImpl implements ProfesorDAO{
                         rs.getBigDecimal("tarifa_hora"),
                         EstadoPersona.valueOf(rs.getString("estado"))
                     );
-                }
+                
+                return p;
             }
             
             
         }catch(SQLException ex) {
             ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener al profesor. Intentelo mas tarde.", ex);
         }
-        
-        return null;
     }
     
     @Override
-    public boolean actualizar(Profesor p) {
+    public boolean actualizar(Profesor p) throws AccesoDatosException {
         String query = """
                        UPDATE profesor SET nombre = ?, correo = ?, tarifa_hora = ?, 
                        estado = ?, telefono = ?
@@ -169,12 +171,12 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo actualizar al profesor. Intentelo mas tarde.", ex);
         }
     }
     
     @Override
-    public boolean actualizarTarifaHora(BigDecimal nuevaTarfia, Profesor p) {
+    public boolean actualizarTarifaHora(BigDecimal nuevaTarfia, Profesor p) throws AccesoDatosException {
         String query = """
                        UPDATE profesor SET tarifa_hora = ? WHERE id = ?
                        """;
@@ -189,13 +191,12 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            
-            return false;
+            throw new AccesoDatosException("No se pudo actualizar la tarifa al profesor. Intentelo mas tarde.", ex);
         }
     }
     
     @Override
-    public boolean asignarInstrumento(Profesor p, Instrumento i) {
+    public boolean asignarInstrumento(Profesor p, Instrumento i) throws AccesoDatosException {
         String query = "INSERT INTO instrumento_profesor (id_instrumento, id_profesor) VALUES (?,?)";
         
         try(Connection con = Conexion.conectar();
@@ -207,12 +208,12 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException e) {
             e.printStackTrace();
-            return false;
+           throw new AccesoDatosException("No se pudo asignar instrumento al profesor. Intentelo mas tarde.", e);
         }
     }
     
     @Override
-    public boolean cambiarEstado(EstadoPersona estado, Profesor p) {
+    public boolean cambiarEstado(EstadoPersona estado, Profesor p) throws AccesoDatosException {
         String query = "UPDATE profesor SET estado = ? WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
@@ -224,12 +225,12 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
             ex.printStackTrace();
-            return false;
+            throw new AccesoDatosException("No se pudo cambiar de estado al profesor. Intentelo mas tarde.", ex);
         }
     }
     
     @Override
-    public ArrayList<Instrumento> listarInstrumentosProfesor(Profesor p) {
+    public ArrayList<Instrumento> listarInstrumentosProfesor(Profesor p) throws AccesoDatosException {
          ArrayList<Instrumento> instrumentos = new ArrayList<>();
         String query = """
                        SELECT ip.id_instrumento AS instrumento_id, i.nombre AS instrumento_nombre
@@ -252,6 +253,7 @@ public class ProfesorDAOImpl implements ProfesorDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de instrumentos del profesor. Intentelo mas tarde.", ex);
         }
         
         return instrumentos;

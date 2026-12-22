@@ -13,10 +13,10 @@ import modelo.Pago;
  * @author joeld
  */
 public interface PagoDAO {
-    ArrayList<Pago> listar();
-    Pago buscarPorId(int id);
-    boolean insertar(Pago p);
-    boolean actualizar(Pago p);
-    boolean eliminar(int id);
+    ArrayList<Pago> listar()throws AccesoDatosException;
+    Pago buscarPorId(int id) throws AccesoDatosException;
+    boolean insertar(Pago p)throws AccesoDatosException;
+    boolean actualizar(Pago p) throws AccesoDatosException;
+    boolean eliminar(int id) throws AccesoDatosException;
     BigDecimal totalPagado(int idEstudiante) throws AccesoDatosException;
 }

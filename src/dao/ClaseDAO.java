@@ -13,10 +13,10 @@ import modelo.Clase;
  * @author joeld
  */
 public interface ClaseDAO {
-    ArrayList<Clase> listar();
-    Clase buscarPorId(int id);
-    boolean insertar(Clase c);
-    boolean actualizar(Clase c);
-    boolean eliminar(int id);
+    ArrayList<Clase> listar()throws AccesoDatosException;
+    Clase buscarPorId(int id)throws AccesoDatosException;
+    boolean insertar(Clase c) throws AccesoDatosException;
+    boolean actualizar(Clase c) throws AccesoDatosException;
+    boolean eliminar(int id) throws AccesoDatosException;
     BigDecimal totalCobrado(int idEstudiante) throws AccesoDatosException;
 }
