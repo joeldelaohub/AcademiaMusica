@@ -95,35 +95,35 @@ public class EstudianteDAOImpl implements EstudianteDAO{
     }
     
     @Override
-    public Estudiante buscarPorId(int id) {
+    public Estudiante buscarPorId(int id) throws AccesoDatosException {
         Estudiante e = null;
         String query = "SELECT * FROM estudiante WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
-            PreparedStatement ps = con.prepareStatement(query);
-            ResultSet rs = ps.executeQuery()) {
+            PreparedStatement ps = con.prepareStatement(query)) {
             
             ps.setInt(1, id);
             
-            if(rs.next()) {
-                return new Estudiante(
-                    rs.getInt("id"),
-                    rs.getString("nombre"),
-                    rs.getString("telefono"),
-                    rs.getString("correo"),
-                    rs.getDate("fecha_inscripcion").toLocalDate(), 
-                    Nivel.valueOf(rs.getString("nivel")),
-                    Tipo.valueOf(rs.getString("tipo")),
-                    EstadoPersona.valueOf( rs.getString("estado"))
-                );
+            try(ResultSet rs = ps.executeQuery()) {
+                if(rs.next())
+                    e = new Estudiante(
+                        rs.getInt("id"),
+                        rs.getString("nombre"),
+                        rs.getString("telefono"),
+                        rs.getString("correo"),
+                        rs.getDate("fecha_inscripcion").toLocalDate(), 
+                        Nivel.valueOf(rs.getString("nivel")),
+                        Tipo.valueOf(rs.getString("tipo")),
+                        EstadoPersona.valueOf( rs.getString("estado"))
+                    );
+                    
+                return e;
             }
             
         }catch(SQLException ex) {
-            ex.printStackTrace();
-            
+            // ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener el Estudiante. Intentelo mas tarde", ex);
         }
-        
-        return e;
     }
     
     @Override

@@ -12,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import conexion.Conexion;
+import java.math.BigDecimal;
 import modelo.Nivel;
 import java.sql.Types;
 import java.time.LocalDateTime;
@@ -264,6 +265,29 @@ public class ClaseDAOImpl implements ClaseDAO{
         }catch(SQLException ex) {
             ex.printStackTrace();
             return false;
+        }
+    }
+    
+    @Override
+    public BigDecimal totalCobrado(int idEstudiante) throws AccesoDatosException {
+        String query = "SELECT COALESCE(SUM(monto_cobrado), 0) AS monto_total FROM clase WHERE id_estudiante = ?";
+        BigDecimal total = BigDecimal.ZERO;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, idEstudiante);
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                if(rs.next())
+                    total = rs.getBigDecimal("monto_total");
+                    
+                return total;
+            }
+            
+        }catch(SQLException e) {
+            // e.printStackTrace();
+            throw new AccesoDatosException("No se pudo consultar el total cobrado", e);
         }
     }
 }

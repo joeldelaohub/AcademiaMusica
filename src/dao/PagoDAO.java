@@ -4,6 +4,7 @@
  */
 package dao;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import modelo.Pago;
 
@@ -17,4 +18,5 @@ public interface PagoDAO {
     boolean insertar(Pago p);
     boolean actualizar(Pago p);
     boolean eliminar(int id);
+    BigDecimal totalPagado(int idEstudiante) throws AccesoDatosException;
 }

@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import conexion.Conexion;
+import java.math.BigDecimal;
 import modelo.Nivel;
 import java.sql.Types;
 import modelo.EstadoPersona;
@@ -45,29 +46,30 @@ public class PagoDAOImpl implements PagoDAO{
                        """;
         
         try(Connection con = Conexion.conectar();
-            PreparedStatement ps = con.prepareStatement(query);
-            ResultSet rs = ps.executeQuery()) {
+            PreparedStatement ps = con.prepareStatement(query)) {
             
-            while(rs.next()) {
-                Estudiante estudiante = new Estudiante(
-                        rs.getInt("estudiante_id"),
-                        rs.getString("estudiante_nombre"),
-                        rs.getString("estudiante_correo"),
-                        rs.getString("estudiante_telefono"),
-                        rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
-                        Nivel.valueOf(rs.getString("estudiante_nivel")),
-                        Tipo.valueOf("estudiante_tipo"),
-                        EstadoPersona.valueOf("estudiante_estado")
-                );
-                
-                pagos.add(new Pago(
-                        rs.getInt("pago_id"),
-                        estudiante,
-                        rs.getBigDecimal("pago_monto"),
-                        rs.getObject("pago_fecha", LocalDateTime.class),
-                        Metodo.valueOf("pago_metodo"),
-                        rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
-                ));
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                            rs.getInt("estudiante_id"),
+                            rs.getString("estudiante_nombre"),
+                            rs.getString("estudiante_correo"),
+                            rs.getString("estudiante_telefono"),
+                            rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                            Nivel.valueOf(rs.getString("estudiante_nivel")),
+                            Tipo.valueOf("estudiante_tipo"),
+                            EstadoPersona.valueOf("estudiante_estado")
+                    );
+
+                    pagos.add(new Pago(
+                            rs.getInt("pago_id"),
+                            estudiante,
+                            rs.getBigDecimal("pago_monto"),
+                            rs.getObject("pago_fecha", LocalDateTime.class),
+                            Metodo.valueOf("pago_metodo"),
+                            rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
+                    ));
+                }
             }
         }catch(SQLException ex) {
             ex.printStackTrace();
@@ -78,7 +80,7 @@ public class PagoDAOImpl implements PagoDAO{
     
     @Override
     public boolean insertar(Pago p) {
-        String query = "INSERT INTO instrumento (id_estudiante, monto, fecha, metodo, concepto) VALUES (?,?,?,?,?)";
+        String query = "INSERT INTO pago (id_estudiante, monto, fecha, metodo) VALUES (?,?,?,?)";
         
         try(Connection con = Conexion.conectar();
             PreparedStatement ps = con.prepareStatement(query)) {
@@ -86,7 +88,7 @@ public class PagoDAOImpl implements PagoDAO{
             ps.setInt(1, p.getEstudiante().getId());
             ps.setBigDecimal(2, p.getMonto());
             ps.setObject(3, p.getFecha());
-            ps.setObject(4, p.getMetodo(), Types.OTHER);
+            ps.setString(4, p.getMetodo().name());
             
             return ps.executeUpdate() > 0;
         }catch(SQLException ex) {
@@ -187,5 +189,29 @@ public class PagoDAOImpl implements PagoDAO{
             ex.printStackTrace();
             return false;
         }
+    }
+    
+    @Override
+    public BigDecimal totalPagado(int idEstudiante) throws AccesoDatosException{
+        String query = "SELECT COALESCE(SUM(monto), 0) AS monto_total FROM pago WHERE id_estudiante = ?";
+        BigDecimal total = BigDecimal.ZERO;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, idEstudiante);
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                if(rs.next())
+                    total = rs.getBigDecimal("monto_total");
+                
+                return total;
+            }
+            
+        }catch(SQLException e) {
+            // e.printStackTrace();
+            throw new AccesoDatosException("No se pudo consultar el total pagado", e);
+        }
+       
     }
 }

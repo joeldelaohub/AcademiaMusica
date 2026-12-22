@@ -4,6 +4,7 @@
  */
 package dao;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import modelo.Clase;
 
@@ -17,4 +18,5 @@ public interface ClaseDAO {
     boolean insertar(Clase c);
     boolean actualizar(Clase c);
     boolean eliminar(int id);
+    BigDecimal totalCobrado(int idEstudiante) throws AccesoDatosException;
 }

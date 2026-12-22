@@ -15,7 +15,7 @@ import modelo.Nivel;
  */
 public interface EstudianteDAO {
     ArrayList<Estudiante> listar();
-    Estudiante buscarPorId(int id);
+    Estudiante buscarPorId(int id) throws AccesoDatosException;
     Estudiante buscarPorCorreo(String correo);
     boolean insertar(Estudiante u);
     boolean actualizar(Estudiante u);

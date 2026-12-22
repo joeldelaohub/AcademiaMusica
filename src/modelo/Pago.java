@@ -13,10 +13,10 @@ import java.time.LocalDateTime;
  */
 public class Pago {
     private int id;
-    private Estudiante estudiante;
-    private BigDecimal monto;
-    private LocalDateTime fecha;
-    private Metodo metodo;
+    private final Estudiante estudiante;    
+    private final BigDecimal monto;
+    private final LocalDateTime fecha;
+    private final Metodo metodo;
     private String concepto;
 
     public Pago(int id, Estudiante estudiante, BigDecimal monto, LocalDateTime fecha, Metodo metodo, String concepto) {
@@ -28,14 +28,21 @@ public class Pago {
         this.concepto = concepto;
     }
 
-    public Pago(Estudiante estudiante, BigDecimal monto, LocalDateTime fecha, Metodo metodo, String concepto) {
+    public Pago(Estudiante estudiante, BigDecimal monto, Metodo metodo, String concepto) {
         this.estudiante = estudiante;
         this.monto = monto;
-        this.fecha = fecha;
+        this.fecha = LocalDateTime.now();
         this.metodo = metodo;
         this.concepto = concepto;
     }
-
+    
+    public Pago(Estudiante estudiante, BigDecimal monto, Metodo metodo) {
+        this.estudiante = estudiante;
+        this.monto = monto;
+        this.fecha = LocalDateTime.now();
+        this.metodo = metodo;
+    }
+    
     public int getId() {
         return id;
     }
@@ -59,5 +66,8 @@ public class Pago {
     public String getConcepto() {
         return concepto;
     }
-   
+    
+    public void setConcepto(String concepto) {
+        this.concepto = concepto;
+    }
 }
