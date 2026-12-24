@@ -9,8 +9,12 @@ import dao.InstrumentoDAO;
 import dao.ProfesorDAO;
 import dao.AccesoDatosException;
 import dao.ClaseDAO;
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import modelo.Clase;
 import modelo.EstadoClase;
@@ -78,6 +82,24 @@ public class ClaseService {
         
         if(!claseDAO.insertar(new Clase(eBaseDatos, pBaseDatos, insBaseDatos, fecha, horaInicio, duracion)))
             throw new AccesoDatosException("No se pudo programar la clase.");
+        
+    } // fin del metodo Programar
+    
+    public void cancelarClase(int idClase) throws ReglaNegocioException, AccesoDatosException {
+        Clase claseEncontrada = claseDAO.buscarPorId(idClase);
+        
+        if(claseEncontrada == null) 
+            throw new ReglaNegocioException("No se encontro la clase");
+        
+        if(!(claseEncontrada.getEstado().equals(EstadoClase.PROGRAMADA)))
+            throw new ReglaNegocioException("No se puede cancelar una clase que este Cancelada o Realizada.");
+        
+        claseEncontrada.setMontoCobrado(calcularMontoCobrado(claseEncontrada));
+        
+        claseEncontrada.setEstado(EstadoClase.CANCELADA);
+        
+        if(!claseDAO.actualizar(claseEncontrada))
+            throw new AccesoDatosException("No se pudo actualizar el estado de la clase");
     }
     
     public ArrayList<Clase> obtenerClasesProgramadasEstudiante(int idEstudiante, LocalDate fecha) throws AccesoDatosException {
@@ -112,5 +134,19 @@ public class ClaseService {
         }
         
         return false;
+    }
+    
+    private BigDecimal calcularMontoCobrado(Clase e) {
+        LocalDate inicio = e.getFecha();
+        LocalDate horaCancelacion = LocalDate.now();
+        BigDecimal montoCobrado = BigDecimal.ZERO;
+        
+        
+        if(!horaCancelacion.isBefore(inicio.plusDays(1))) {
+            double calculoMonto = (e.getProfesor().getTarifaHora().doubleValue() * (e.getDuracion() / 60)) * 0.5;
+            montoCobrado = new BigDecimal(calculoMonto);
+        }
+        
+        return montoCobrado;
     }
 }

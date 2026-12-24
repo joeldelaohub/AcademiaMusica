@@ -155,8 +155,8 @@ public class ClaseDAOImpl implements ClaseDAO{
                             rs.getString("estudiante_telefono"),
                             rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
                             Nivel.valueOf(rs.getString("estudiante_nivel")),
-                            Tipo.valueOf("estudiante_tipo"),
-                            EstadoPersona.valueOf("estudiante_estado")
+                            Tipo.valueOf(rs.getString("estudiante_tipo")),
+                            EstadoPersona.valueOf(rs.getString("estudiante_estado"))
                     );
 
                     Profesor profesor = new Profesor(
@@ -242,7 +242,7 @@ public class ClaseDAOImpl implements ClaseDAO{
     @Override
     public boolean actualizar(Clase c) throws AccesoDatosException {
         String query = """
-                       UPDATE pago SET 
+                       UPDATE clase SET 
                        id_estudiante = ?, id_profesor = ?, id_instrumento = ?, fecha = ?,
                        hora_inicio = ?, duracion = ?, estado = ?, fecha_cancelacion = ?,
                        monto_cobrado = ?
@@ -258,7 +258,7 @@ public class ClaseDAOImpl implements ClaseDAO{
             ps.setObject(4, c.getFecha());
             ps.setObject(5, c.getHoraInicio());
             ps.setInt(6, c.getDuracion());
-            ps.setObject(7, c.getEstado(), Types.OTHER);
+            ps.setString(7, c.getEstado().name());
             ps.setObject(8, c.getFechaCancelacion());
             ps.setBigDecimal(9, c.getMontoCobrado());
             ps.setInt(10, c.getId());
