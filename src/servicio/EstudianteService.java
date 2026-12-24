@@ -4,6 +4,7 @@
  */
 package servicio;
 
+import dao.AccesoDatosException;
 import dao.EstudianteDAO;
 import modelo.EstadoPersona;
 import modelo.Estudiante;
@@ -19,7 +20,7 @@ public class EstudianteService {
         this.estudianteDAO = estudianteDAO;
     }
     
-    public void registrarEstudiante(Estudiante e) throws ReglaNegocioException {
+    public void registrarEstudiante(Estudiante e) throws ReglaNegocioException, AccesoDatosException {
         String nombreLimpio = e.getNombre().trim();
         String correoLimpio = e.getCorreo().trim();
         String telefonoLimpio = e.getTelefono().trim();
@@ -48,7 +49,7 @@ public class EstudianteService {
             
     }
     
-    public void actualizarEstudiante(Estudiante e) throws ReglaNegocioException {
+    public void actualizarEstudiante(Estudiante e) throws ReglaNegocioException, AccesoDatosException {
         String nombreLimpio = e.getNombre().trim();
         String correoLimpio = e.getCorreo().trim();
         String telefonoLimpio = e.getTelefono().trim();
@@ -76,7 +77,7 @@ public class EstudianteService {
             throw new ReglaNegocioException("No se pudo actualizar el Estudiante.");
     }
     
-    public void desactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException {
+    public void desactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException, AccesoDatosException {
         if(e.getEstado().equals(EstadoPersona.INACTIVO))
             throw new ReglaNegocioException("No puede desactivar un estudiante inactivo");
         
@@ -84,7 +85,7 @@ public class EstudianteService {
             throw new ReglaNegocioException("No se pudo actualizar el estado.");
     }
     
-    public void reactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException {
+    public void reactivar(EstadoPersona estadoNuevo, Estudiante e) throws ReglaNegocioException, AccesoDatosException {
         if(e.getEstado().equals(EstadoPersona.ACTIVO))
             throw new ReglaNegocioException("No puede activar un estudiante activo");
         
@@ -92,7 +93,7 @@ public class EstudianteService {
             throw new ReglaNegocioException("No se pudo actualizar el estado.");
     }
     
-    public void subirIntermedio(Nivel nivelNuevo, Estudiante e) throws ReglaNegocioException {
+    public void subirIntermedio(Nivel nivelNuevo, Estudiante e) throws ReglaNegocioException, AccesoDatosException {
         if(nivelNuevo.equals(e.getNivel()))
             throw new ReglaNegocioException("Ya es Intermedio.");
         
@@ -104,7 +105,7 @@ public class EstudianteService {
             throw new ReglaNegocioException("No se pudo subir de Nivel.");
     }
     
-     public void subirAvanzado(Nivel nivelNuevo, Estudiante e) throws ReglaNegocioException {
+     public void subirAvanzado(Nivel nivelNuevo, Estudiante e) throws ReglaNegocioException, AccesoDatosException {
         if(e.getNivel().equals(Nivel.PRINCIPIANTE))
                 throw new ReglaNegocioException("Un Estudiante Principiante no puede pasar a Avanzado");
             

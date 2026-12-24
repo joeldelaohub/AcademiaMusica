@@ -5,6 +5,7 @@
 package dao;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import modelo.Clase;
 
@@ -19,4 +20,6 @@ public interface ClaseDAO {
     boolean actualizar(Clase c) throws AccesoDatosException;
     boolean eliminar(int id) throws AccesoDatosException;
     BigDecimal totalCobrado(int idEstudiante) throws AccesoDatosException;
+    ArrayList<Clase> listarClasesProgramadasEstudiante(int idEstudiante, LocalDate fecha) throws AccesoDatosException;
+    ArrayList<Clase> listarClasesProgramadasProfesor(int idProfesor, LocalDate fecha) throws AccesoDatosException;
 }

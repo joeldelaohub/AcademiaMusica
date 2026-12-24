@@ -41,17 +41,14 @@ public class Clase {
     }
 
     public Clase(Estudiante estudiante, Profesor profesor, Instrumento instrumento, 
-            LocalDate fecha, LocalTime horaInicio, int duracion, EstadoClase estado,
-            LocalDateTime fechaCancelacion, BigDecimal montoCobrado) {
+            LocalDate fecha, LocalTime horaInicio, int duracion) {
         this.estudiante = estudiante;
         this.profesor = profesor;
         this.instrumento = instrumento;
         this.fecha = fecha;
         this.horaInicio = horaInicio;
         this.duracion = duracion;
-        this.estado = estado;
-        this.fechaCancelacion = fechaCancelacion;
-        this.montoCobrado = montoCobrado;
+        this.estado = EstadoClase.PROGRAMADA;
     }
 
     public int getId() {

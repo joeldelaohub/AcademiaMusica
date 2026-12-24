@@ -4,6 +4,7 @@
  */
 package servicio;
 
+import dao.AccesoDatosException;
 import dao.InstrumentoDAO;
 import java.util.ArrayList;
 import modelo.Instrumento;
@@ -19,11 +20,11 @@ public class InstrumentoService {
         this.instrumentoDAO = instrumentoDAO;
     }
     
-    public ArrayList<Instrumento> mostrarInstrumentos() {
+    public ArrayList<Instrumento> mostrarInstrumentos() throws AccesoDatosException {
         return instrumentoDAO.listar();
     }
     
-    public void agregarInstrumento(String nombre) throws ReglaNegocioException{
+    public void agregarInstrumento(String nombre) throws ReglaNegocioException, AccesoDatosException{
         
         String nombreLimpio = nombre.trim();
         

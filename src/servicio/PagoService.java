@@ -25,7 +25,7 @@ public class PagoService {
         this.estudianteDAO = estudianteDAO;
     }
     
-    public ArrayList<Pago> mostrarPagos() {
+    public ArrayList<Pago> mostrarPagos() throws AccesoDatosException {
         return pagoDAO.listar();
     }
     

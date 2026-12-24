@@ -1,5 +1,6 @@
 package servicio;
 
+import dao.AccesoDatosException;
 import dao.InstrumentoDAO;
 import dao.ProfesorDAO;
 import java.math.BigDecimal;
@@ -20,7 +21,7 @@ public class ProfesorService {
         this.instrumentoDAO = instrumentoDAO;
     }
     
-    public void registrarProfesor(Profesor p) throws ReglaNegocioException {
+    public void registrarProfesor(Profesor p) throws ReglaNegocioException, AccesoDatosException {
         String nombreLimpio = p.getNombre().trim();
         String correoLimpio = p.getCorreo().trim();
         String telefonoLimpio = p.getTelefono().trim();
@@ -49,7 +50,7 @@ public class ProfesorService {
             throw new ReglaNegocioException("No se pudo registrar el profesor.");
     }
     
-    public void actualizarProfesor(Profesor p) throws ReglaNegocioException {
+    public void actualizarProfesor(Profesor p) throws ReglaNegocioException, AccesoDatosException {
         Profesor encontrado = profesorDAO.buscarPorId(p.getId());
         
         if( encontrado == null)
@@ -88,7 +89,7 @@ public class ProfesorService {
     
     
     
-    public void actualizarTarifaHora(Profesor p, BigDecimal nuevaTarifa) throws ReglaNegocioException {
+    public void actualizarTarifaHora(Profesor p, BigDecimal nuevaTarifa) throws ReglaNegocioException, AccesoDatosException {
         if(nuevaTarifa.compareTo(BigDecimal.ZERO) <= 0)
             throw new ReglaNegocioException("La nueva tarifa no puede ser menor o igual que cero");
         
@@ -123,7 +124,7 @@ public class ProfesorService {
     
     
     
-     public void desactivar(EstadoPersona estadoNuevo, Profesor p) throws ReglaNegocioException {
+     public void desactivar(EstadoPersona estadoNuevo, Profesor p) throws ReglaNegocioException, AccesoDatosException {
         Profesor encontrado = profesorDAO.buscarPorId(p.getId());
         
         if( encontrado == null)
@@ -139,7 +140,7 @@ public class ProfesorService {
      
     
     
-    public void reactivar(EstadoPersona estadoNuevo, Profesor p) throws ReglaNegocioException {
+    public void reactivar(EstadoPersona estadoNuevo, Profesor p) throws ReglaNegocioException , AccesoDatosException{
         Profesor encontrado = profesorDAO.buscarPorId(p.getId());
         
         if( encontrado == null)
@@ -155,7 +156,7 @@ public class ProfesorService {
     
     
     
-    public void asignarInstrumento(Profesor p, Instrumento i)throws ReglaNegocioException {
+    public void asignarInstrumento(Profesor p, Instrumento i)throws ReglaNegocioException, AccesoDatosException{
         Profesor profesorEncontrado = profesorDAO.buscarPorId(p.getId());
         
         if(profesorEncontrado == null)
@@ -176,7 +177,7 @@ public class ProfesorService {
     
     
     
-    private boolean instrumentoAsignado(Profesor p, Instrumento i) {
+    private boolean instrumentoAsignado(Profesor p, Instrumento i) throws AccesoDatosException {
         for (Instrumento instrumento : profesorDAO.listarInstrumentosProfesor(p)) {
             if(instrumento.getId() == i.getId())
                 return true;
