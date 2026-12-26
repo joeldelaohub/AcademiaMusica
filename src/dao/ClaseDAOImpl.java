@@ -11,7 +11,6 @@ import java.sql.SQLException;
 import conexion.Conexion;
 import java.math.BigDecimal;
 import modelo.Nivel;
-import java.sql.Types;
 import java.time.LocalDateTime;
 import modelo.EstadoPersona;
 import modelo.Tipo;
@@ -295,7 +294,7 @@ public class ClaseDAOImpl implements ClaseDAO{
     }
     
     @Override
-    public ArrayList<Clase> listarClasesProgramadasEstudiante(int idEstudiante, LocalDate fecha) throws AccesoDatosException {
+    public ArrayList<Clase> listarClasesEstadoEstudiante(int idEstudiante, LocalDate fecha, EstadoClase estado) throws AccesoDatosException {
         ArrayList<Clase> clases = new ArrayList<>();
         String query = """
                        SELECT 
@@ -325,7 +324,7 @@ public class ClaseDAOImpl implements ClaseDAO{
                         FROM clase c JOIN estudiante e ON c.id_estudiante = e.id 
                         JOIN profesor p ON c.id_profesor = p.id
                         JOIN instrumento i ON c.id_instrumento = i.id
-                        WHERE c.id_estudiante = ? AND c.fecha = ?
+                        WHERE c.id_estudiante = ? AND c.fecha = ? AND c.estado = ?
                        """;
         
         try(Connection con = Conexion.conectar();
@@ -333,6 +332,7 @@ public class ClaseDAOImpl implements ClaseDAO{
             
             ps.setInt(1, idEstudiante);
             ps.setDate(2, Date.valueOf(fecha));
+            ps.setString(3, estado.name());
             
             try(ResultSet rs = ps.executeQuery()) {
                 while(rs.next()) {
@@ -383,7 +383,7 @@ public class ClaseDAOImpl implements ClaseDAO{
     }
     
     @Override
-    public ArrayList<Clase> listarClasesProgramadasProfesor(int idProfesor, LocalDate fecha) throws AccesoDatosException {
+    public ArrayList<Clase> filtrarClasesEstudiante(int idEstudiante) throws AccesoDatosException {
         ArrayList<Clase> clases = new ArrayList<>();
         String query = """
                        SELECT 
@@ -413,7 +413,95 @@ public class ClaseDAOImpl implements ClaseDAO{
                         FROM clase c JOIN estudiante e ON c.id_estudiante = e.id 
                         JOIN profesor p ON c.id_profesor = p.id
                         JOIN instrumento i ON c.id_instrumento = i.id
-                        WHERE c.id_profesor = ? AND c.fecha = ?
+                        WHERE c.id_estudiante = ?
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, idEstudiante);
+            
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                        rs.getInt("estudiante_id"),
+                        rs.getString("estudiante_nombre"),
+                        rs.getString("estudiante_correo"),
+                        rs.getString("estudiante_telefono"),
+                        rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                        Nivel.valueOf(rs.getString("estudiante_nivel")),
+                        Tipo.valueOf(rs.getString("estudiante_tipo")),
+                        EstadoPersona.valueOf(rs.getString("estudiante_estado"))
+                    );
+                
+                    Profesor profesor = new Profesor(
+                            rs.getInt("profesor_id"),
+                            rs.getString("profesor_nombre"),
+                            rs.getString("profesor_correo"),
+                            rs.getString("profesor_telefono"),
+                            rs.getBigDecimal("profesor_tarifa_hora"),
+                            EstadoPersona.valueOf(rs.getString("profesor_estado"))
+                    );
+
+                    Instrumento instrumento = new Instrumento(rs.getInt("instrumento_id"),
+                                    rs.getString("instrumento_nombre"));
+
+                    clases.add(new Clase(
+                            rs.getInt("clase_id"),
+                            estudiante,
+                            profesor,
+                            instrumento,
+                            rs.getDate("clase_fecha").toLocalDate(),
+                            rs.getTime("clase_hora_inicio").toLocalTime(),
+                            rs.getInt("clase_duracion"),
+                            EstadoClase.valueOf(rs.getString("clase_estado")),
+                            rs.getObject("clase_fecha_cancelacion", LocalDateTime.class),
+                            rs.getBigDecimal("clase_monto_cobrado")
+                    ));
+                }
+                
+                return clases;
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de clase programadas", ex);
+        }
+    }
+    
+    @Override
+    public ArrayList<Clase> listarClasesEstadoProfesor(int idProfesor, LocalDate fecha, EstadoClase estado) throws AccesoDatosException {
+        ArrayList<Clase> clases = new ArrayList<>();
+        String query = """
+                       SELECT 
+                        c.id AS clase_id,
+                        e.id AS estudiante_id, 
+                        p.id AS profesor_id, 
+                        i.id AS instrumento_id, 
+                        e.nombre AS estudiante_nombre, 
+                        e.correo AS estudiante_correo, 
+                        e.telefono AS estudiante_telefono,
+                        e.fecha_inscripcion AS estudiante_fecha_inscripcion,
+                        e.nivel AS estudiante_nivel,
+                        e.tipo AS estudiante_tipo,
+                        e.estado AS estudiante_estado,
+                        p.nombre AS profesor_nombre, 
+                        p.correo AS profesor_correo,
+                        p.telefono AS profesor_telefono,
+                        p.tarifa_hora AS profesor_tarifa_hora, 
+                        p.estado AS profesor_estado,
+                        i.nombre AS instrumento_nombre,
+                        c.fecha AS clase_fecha, 
+                        c.hora_inicio AS clase_hora_inicio, 
+                        c.duracion AS clase_duracion, 
+                        c.estado AS clase_estado,
+                        c.fecha_cancelacion AS clase_fecha_cancelacion,
+                        c.monto_cobrado AS clase_monto_cobrado
+                        FROM clase c JOIN estudiante e ON c.id_estudiante = e.id 
+                        JOIN profesor p ON c.id_profesor = p.id
+                        JOIN instrumento i ON c.id_instrumento = i.id
+                        WHERE c.id_profesor = ? AND c.fecha = ? AND c.estado = ?
                        """;
         
         try(Connection con = Conexion.conectar();
@@ -421,6 +509,7 @@ public class ClaseDAOImpl implements ClaseDAO{
             
             ps.setInt(1, idProfesor);
             ps.setDate(2, Date.valueOf(fecha));
+            ps.setString(3, estado.name());
             
             try(ResultSet rs = ps.executeQuery()) {
                 while(rs.next()) {
@@ -466,8 +555,237 @@ public class ClaseDAOImpl implements ClaseDAO{
             
         }catch(SQLException ex) {
             ex.printStackTrace();
-            throw new AccesoDatosException("No se pudo obtener la lista de clase programadas", ex);
+            throw new AccesoDatosException("No se pudo obtener la lista de clases del profesor", ex);
         }
     }
     
+    @Override
+    public ArrayList<Clase> filtrarClasesFecha(LocalDate fecha) throws AccesoDatosException {
+        ArrayList<Clase> clases = new ArrayList<>();
+        String query = """
+                       SELECT 
+                        c.id AS clase_id,
+                        e.id AS estudiante_id, 
+                        p.id AS profesor_id, 
+                        i.id AS instrumento_id, 
+                        e.nombre AS estudiante_nombre, 
+                        e.correo AS estudiante_correo, 
+                        e.telefono AS estudiante_telefono,
+                        e.fecha_inscripcion AS estudiante_fecha_inscripcion,
+                        e.nivel AS estudiante_nivel,
+                        e.tipo AS estudiante_tipo,
+                        e.estado AS estudiante_estado,
+                        p.nombre AS profesor_nombre, 
+                        p.correo AS profesor_correo,
+                        p.telefono AS profesor_telefono,
+                        p.tarifa_hora AS profesor_tarifa_hora, 
+                        p.estado AS profesor_estado,
+                        i.nombre AS instrumento_nombre,
+                        c.fecha AS clase_fecha, 
+                        c.hora_inicio AS clase_hora_inicio, 
+                        c.duracion AS clase_duracion, 
+                        c.estado AS clase_estado,
+                        c.fecha_cancelacion AS clase_fecha_cancelacion,
+                        c.monto_cobrado AS clase_monto_cobrado
+                        FROM clase c JOIN estudiante e ON c.id_estudiante = e.id 
+                        JOIN profesor p ON c.id_profesor = p.id
+                        JOIN instrumento i ON c.id_instrumento = i.id
+                        WHERE c.id_profesor = ?
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setDate(1, Date.valueOf(fecha));
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                        rs.getInt("estudiante_id"),
+                        rs.getString("estudiante_nombre"),
+                        rs.getString("estudiante_correo"),
+                        rs.getString("estudiante_telefono"),
+                        rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                        Nivel.valueOf(rs.getString("estudiante_nivel")),
+                        Tipo.valueOf("estudiante_tipo"),
+                        EstadoPersona.valueOf("estudiante_estado")
+                    );
+                
+                    Profesor profesor = new Profesor(
+                            rs.getInt("profesor_id"),
+                            rs.getString("profesor_nombre"),
+                            rs.getString("profesor_correo"),
+                            rs.getString("profesor_telefono"),
+                            rs.getBigDecimal("profesor_tarifa_hora"),
+                            EstadoPersona.valueOf(rs.getString("profesor_estado"))
+                    );
+
+                    Instrumento instrumento = new Instrumento(rs.getInt("instrumento_id"),
+                                    rs.getString("instrumento_nombre"));
+
+                    clases.add(new Clase(
+                            rs.getInt("clase_id"),
+                            estudiante,
+                            profesor,
+                            instrumento,
+                            rs.getDate("clase_fecha").toLocalDate(),
+                            rs.getTime("clase_hora_inicio").toLocalTime(),
+                            rs.getInt("clase_duracion"),
+                            EstadoClase.valueOf(rs.getString("clase_estado")),
+                            rs.getObject("clase_fecha_cancelacion", LocalDateTime.class),
+                            rs.getBigDecimal("clase_monto_cobrado")
+                    ));
+                }
+                
+                return clases;
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de clases del profesor", ex);
+        }
+    }
+    
+     @Override
+    public ArrayList<Clase> filtrarClasesProfesor(int idProfesor) throws AccesoDatosException {
+        ArrayList<Clase> clases = new ArrayList<>();
+        String query = """
+                       SELECT 
+                        c.id AS clase_id,
+                        e.id AS estudiante_id, 
+                        p.id AS profesor_id, 
+                        i.id AS instrumento_id, 
+                        e.nombre AS estudiante_nombre, 
+                        e.correo AS estudiante_correo, 
+                        e.telefono AS estudiante_telefono,
+                        e.fecha_inscripcion AS estudiante_fecha_inscripcion,
+                        e.nivel AS estudiante_nivel,
+                        e.tipo AS estudiante_tipo,
+                        e.estado AS estudiante_estado,
+                        p.nombre AS profesor_nombre, 
+                        p.correo AS profesor_correo,
+                        p.telefono AS profesor_telefono,
+                        p.tarifa_hora AS profesor_tarifa_hora, 
+                        p.estado AS profesor_estado,
+                        i.nombre AS instrumento_nombre,
+                        c.fecha AS clase_fecha, 
+                        c.hora_inicio AS clase_hora_inicio, 
+                        c.duracion AS clase_duracion, 
+                        c.estado AS clase_estado,
+                        c.fecha_cancelacion AS clase_fecha_cancelacion,
+                        c.monto_cobrado AS clase_monto_cobrado
+                        FROM clase c JOIN estudiante e ON c.id_estudiante = e.id 
+                        JOIN profesor p ON c.id_profesor = p.id
+                        JOIN instrumento i ON c.id_instrumento = i.id
+                        WHERE c.id_profesor = ?
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setInt(1, idProfesor);
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                        rs.getInt("estudiante_id"),
+                        rs.getString("estudiante_nombre"),
+                        rs.getString("estudiante_correo"),
+                        rs.getString("estudiante_telefono"),
+                        rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                        Nivel.valueOf(rs.getString("estudiante_nivel")),
+                        Tipo.valueOf("estudiante_tipo"),
+                        EstadoPersona.valueOf("estudiante_estado")
+                    );
+                
+                    Profesor profesor = new Profesor(
+                            rs.getInt("profesor_id"),
+                            rs.getString("profesor_nombre"),
+                            rs.getString("profesor_correo"),
+                            rs.getString("profesor_telefono"),
+                            rs.getBigDecimal("profesor_tarifa_hora"),
+                            EstadoPersona.valueOf(rs.getString("profesor_estado"))
+                    );
+
+                    Instrumento instrumento = new Instrumento(rs.getInt("instrumento_id"),
+                                    rs.getString("instrumento_nombre"));
+
+                    clases.add(new Clase(
+                            rs.getInt("clase_id"),
+                            estudiante,
+                            profesor,
+                            instrumento,
+                            rs.getDate("clase_fecha").toLocalDate(),
+                            rs.getTime("clase_hora_inicio").toLocalTime(),
+                            rs.getInt("clase_duracion"),
+                            EstadoClase.valueOf(rs.getString("clase_estado")),
+                            rs.getObject("clase_fecha_cancelacion", LocalDateTime.class),
+                            rs.getBigDecimal("clase_monto_cobrado")
+                    ));
+                }
+                
+                return clases;
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de clases del profesor", ex);
+        }
+    }
+    
+    @Override
+    public boolean cancelarClase(int idClase, EstadoClase estado, BigDecimal montoCobrado) throws AccesoDatosException {
+        String query = "UPDATE clase SET estado = ?, monto_cobrado = ? WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, estado.name());
+            ps.setBigDecimal(2, montoCobrado);
+            ps.setInt(3, idClase);
+            
+            return ps.executeUpdate() > 0;
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No fue posible cancelar la clase", ex);
+        }
+    }
+    
+    @Override
+    public boolean marcarRealizadaClase(int idClase, EstadoClase estado, BigDecimal montoCobrado) throws AccesoDatosException {
+        String query = "UPDATE clase SET estado = ?, monto_cobrado = ? WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, estado.name());
+            ps.setBigDecimal(2, montoCobrado);
+            ps.setInt(3, idClase);
+            
+            return ps.executeUpdate() > 0;
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No fue posible cambiar el estado de la clase", ex);
+        }
+    }
+    
+    @Override
+    public boolean reprogramarClase(int idClase,LocalDate fecha, EstadoClase estado) throws AccesoDatosException {
+        String query = "UPDATE clase SET fecha = ?, estado = ? WHERE id = ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setDate(1, Date.valueOf(fecha));
+            ps.setString(2, estado.name());
+            ps.setInt(3, idClase);
+            
+            return ps.executeUpdate() > 0;
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo reprogramar la clase", ex);
+        }
+    }
 }
