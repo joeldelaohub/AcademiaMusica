@@ -144,7 +144,7 @@ public class ClaseService {
         if(chocaConClaseProgramada(hora, idClase, clasesPro))
             throw new ReglaNegocioException("El profesor tiene una clase a esa hora.");
         
-        if(!claseDAO.reprogramarClase(idClase, fecha, EstadoClase.REPROGRAMADA));
+        if(!claseDAO.reprogramarClase(idClase, fecha, EstadoClase.REPROGRAMADA, hora));
     }
     
     /*
@@ -180,9 +180,8 @@ public class ClaseService {
         if(!(claseEncontrada.getEstado().equals(EstadoClase.PROGRAMADA)))
             throw new ReglaNegocioException("No se puede marcar como realizada una clase que este Cancelada o Realizada.");
         
-        System.out.println(claseEncontrada.getMontoCobrado().toString());
         claseEncontrada.setMontoCobrado(calcularMontoCobradoRealizada(claseEncontrada));
-        System.out.println(claseEncontrada.getMontoCobrado().toString());
+        
         if(!(claseDAO.marcarRealizadaClase(claseEncontrada.getId(), EstadoClase.REALIZADA, claseEncontrada.getMontoCobrado())))
             throw new AccesoDatosException("No se pudo cmabiar el estado de la clase.");
     }

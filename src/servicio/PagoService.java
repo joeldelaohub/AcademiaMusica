@@ -29,6 +29,15 @@ public class PagoService {
         return pagoDAO.listar();
     }
     
+    public ArrayList<Pago> mostrarPagosEstudiante(int idEstudiante) throws ReglaNegocioException, AccesoDatosException {
+        Estudiante encontrado = estudianteDAO.buscarPorId(idEstudiante);
+        
+        if(encontrado == null)
+            throw new ReglaNegocioException("No se encontro el estudiante");
+        
+        return pagoDAO.obtenerPagosEstudiante(encontrado.getId());
+    }
+    
     public void registrarPago(Pago p) throws ReglaNegocioException, AccesoDatosException{
         Estudiante estudianteEncontrado = estudianteDAO.buscarPorId(p.getEstudiante().getId());
         

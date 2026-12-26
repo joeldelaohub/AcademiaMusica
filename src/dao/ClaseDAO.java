@@ -6,6 +6,7 @@ package dao;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import modelo.Clase;
 import modelo.EstadoClase;
@@ -28,5 +29,5 @@ public interface ClaseDAO {
     BigDecimal totalCobrado(int idEstudiante) throws AccesoDatosException;
     boolean cancelarClase(int idClase, EstadoClase estado, BigDecimal montoCobrado) throws AccesoDatosException;
     boolean marcarRealizadaClase(int idClase, EstadoClase estado, BigDecimal montoCobrado) throws AccesoDatosException;
-    boolean reprogramarClase(int idClase, LocalDate fecha, EstadoClase estado) throws AccesoDatosException;
+    boolean reprogramarClase(int idClase, LocalDate fecha, EstadoClase estado, LocalTime hora) throws AccesoDatosException;
 }

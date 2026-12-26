@@ -18,6 +18,8 @@ import modelo.Clase;
 import modelo.EstadoClase;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.sql.Time;
 /**
  *
  * @author joeld
@@ -771,15 +773,16 @@ public class ClaseDAOImpl implements ClaseDAO{
     }
     
     @Override
-    public boolean reprogramarClase(int idClase,LocalDate fecha, EstadoClase estado) throws AccesoDatosException {
-        String query = "UPDATE clase SET fecha = ?, estado = ? WHERE id = ?";
+    public boolean reprogramarClase(int idClase,LocalDate fecha, EstadoClase estado, LocalTime hora) throws AccesoDatosException {
+        String query = "UPDATE clase SET fecha = ?, estado = ?, hora_inicio = ? WHERE id = ?";
         
         try(Connection con = Conexion.conectar();
             PreparedStatement ps = con.prepareStatement(query)) {
             
             ps.setDate(1, Date.valueOf(fecha));
             ps.setString(2, estado.name());
-            ps.setInt(3, idClase);
+            ps.setTime(3, Time.valueOf(hora));
+            ps.setInt(4, idClase);
             
             return ps.executeUpdate() > 0;
             
