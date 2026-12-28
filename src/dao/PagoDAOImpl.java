@@ -274,4 +274,32 @@ public class PagoDAOImpl implements PagoDAO{
         }
        
     }
+    
+    @Override
+    public BigDecimal ingresosDelMes() throws AccesoDatosException {
+        BigDecimal total = BigDecimal.ZERO;
+        String query = """
+                SELECT COALESCE(SUM(monto), 0) AS total_pagos
+                FROM pago
+                WHERE fecha >= DATE_FORMAT(CURDATE(), '%Y-%m-01')                    
+                AND fecha <  DATE_ADD(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 1 MONTH);
+                """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                
+                if(rs.next()) {
+                    total = rs.getBigDecimal("total_pagos");
+                }
+                
+                return total;
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener resultado", ex);
+        }
+    }
 }

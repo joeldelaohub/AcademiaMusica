@@ -19,6 +19,7 @@ public interface ClaseDAO {
     ArrayList<Clase> listar()throws AccesoDatosException;
     ArrayList<Clase> listarClasesEstadoEstudiante(int idEstudiante, LocalDate fecha, EstadoClase estado) throws AccesoDatosException;
     ArrayList<Clase> listarClasesEstadoProfesor(int idProfesor, LocalDate fecha, EstadoClase estado) throws AccesoDatosException;
+    ArrayList<Clase> listarClasesRangoFechaProfesor(int idProfesor, LocalDate fecha1, LocalDate fecha2) throws AccesoDatosException;
     ArrayList<Clase> filtrarClasesProfesor(int idProfesor) throws AccesoDatosException;
     ArrayList<Clase> filtrarClasesFecha(LocalDate fecha) throws AccesoDatosException;
     ArrayList<Clase> filtrarClasesEstudiante(int idEstudiante) throws AccesoDatosException;
