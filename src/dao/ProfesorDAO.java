@@ -24,5 +24,5 @@ public interface ProfesorDAO {
     boolean eliminar(int id)throws AccesoDatosException;
     boolean cambiarEstado(EstadoPersona estado, Profesor p) throws AccesoDatosException;
     boolean asignarInstrumento(Profesor p, Instrumento i)throws AccesoDatosException;
-    ArrayList<Instrumento> listarInstrumentosProfesor(Profesor p) throws AccesoDatosException;
+    ArrayList<Instrumento> listarInstrumentosProfesor(int idProfesor) throws AccesoDatosException;
 }

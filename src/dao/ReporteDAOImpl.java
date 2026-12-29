@@ -62,8 +62,8 @@ public class ReporteDAOImpl implements ReporteDAO{
                         rs.getString("estudiante_telefono"),
                         rs.getDate("estudiante_fechaInscripcion").toLocalDate(),
                         Nivel.valueOf(rs.getString("estudiante_nivel")),
-                        Tipo.valueOf("estudiante_tipo"),
-                        EstadoPersona.valueOf("estudiante_estado")
+                        Tipo.valueOf(rs.getString("estudiante_tipo")),
+                        EstadoPersona.valueOf(rs.getString("estudiante_estado"))
                     );
                     
                     reporte.add(new ReporteEstudiante(

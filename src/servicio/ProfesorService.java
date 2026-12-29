@@ -6,6 +6,7 @@ import dao.ProfesorDAO;
 import java.math.BigDecimal;
 import modelo.EstadoPersona;
 import modelo.Instrumento;
+import java.util.ArrayList;
 import modelo.Profesor;
 
 /**
@@ -19,6 +20,14 @@ public class ProfesorService {
     public ProfesorService(ProfesorDAO profesorDAO, InstrumentoDAO instrumentoDAO) {
         this.profesorDAO = profesorDAO;
         this.instrumentoDAO = instrumentoDAO;
+    }
+    
+    public Profesor buscarPorId(int idProfesor) throws AccesoDatosException {
+        return profesorDAO.buscarPorId(idProfesor);
+    }
+    
+    public Profesor buscarPorCorreo(String correo) throws AccesoDatosException {
+        return profesorDAO.buscarPorCorreo(correo);
     }
     
     public void registrarProfesor(Profesor p) throws ReglaNegocioException, AccesoDatosException {
@@ -167,22 +176,28 @@ public class ProfesorService {
         if(instrumentoEncontrado == null)
             throw new ReglaNegocioException("El instrumento No existe.");
         
-        if(instrumentoAsignado(p, i))
+        if(instrumentoAsignado(p.getId(), i))
             throw new ReglaNegocioException("El instrumento ya esta Asignado.");
         
         if(!profesorDAO.asignarInstrumento(p, i))
             throw new ReglaNegocioException("No se pudo Asignar el Instrumento.");
     }
     
-    
-    
-    
-    private boolean instrumentoAsignado(Profesor p, Instrumento i) throws AccesoDatosException {
-        for (Instrumento instrumento : profesorDAO.listarInstrumentosProfesor(p)) {
+    private boolean instrumentoAsignado(int idProfesor, Instrumento i) throws AccesoDatosException, ReglaNegocioException {
+        for (Instrumento instrumento : profesorDAO.listarInstrumentosProfesor(idProfesor)) {
             if(instrumento.getId() == i.getId())
                 return true;
         }
         
         return false;
+    }
+    
+    public ArrayList<Instrumento> listarinstrumento(int idProfesor) throws AccesoDatosException, ReglaNegocioException {
+        ArrayList<Instrumento> instrumentos = new ArrayList<>();
+        for (Instrumento instrumento : profesorDAO.listarInstrumentosProfesor(idProfesor)) {
+                instrumentos.add(instrumento);
+        }
+        
+        return instrumentos;
     }
 }

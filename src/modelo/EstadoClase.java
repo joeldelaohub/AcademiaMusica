@@ -10,7 +10,6 @@ package modelo;
  */
 public enum EstadoClase {
     PROGRAMADA,
-    REPROGRAMADA,
     REALIZADA,
     CANCELADA
 }

@@ -20,6 +20,14 @@ public class EstudianteService {
         this.estudianteDAO = estudianteDAO;
     }
     
+    public Estudiante buscarPorId(int idEstudiante) throws AccesoDatosException {
+        return estudianteDAO.buscarPorId(idEstudiante);
+    }
+    
+    public Estudiante buscarPorCorreo(String correo) throws AccesoDatosException {
+        return estudianteDAO.buscarPorCorreo(correo);
+    }
+    
     public void registrarEstudiante(Estudiante e) throws ReglaNegocioException, AccesoDatosException {
         String nombreLimpio = e.getNombre().trim();
         String correoLimpio = e.getCorreo().trim();

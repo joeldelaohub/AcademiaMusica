@@ -7,9 +7,11 @@ import dao.AccesoDatosException;
 import dao.ClaseDAO;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import modelo.Clase;
 import modelo.EstadoClase;
 import modelo.Estudiante;
@@ -26,6 +28,18 @@ public class ClaseService {
     private final InstrumentoDAO insDAO;
     private final ClaseDAO claseDAO;
     private final SaldoService salService;
+    
+    enum diasClase {
+        LUNES,
+        MARTES,
+        MIERCOLES,
+        JUEVES,
+        VIERNES,
+        SABADO
+    }
+    
+    private static final LocalTime HORA_APERTURA = LocalTime.parse("08:00:00");
+    private static final LocalTime HORA_CIERRE = LocalTime.parse("18:00:00");
 
     public ClaseService(ClaseDAO claseDAO, EstudianteDAO estuDAO, ProfesorDAO proDAO, InstrumentoDAO insDAO, SaldoService salService) {
         this.estuDAO = estuDAO;
@@ -91,60 +105,49 @@ public class ClaseService {
         if(!(ensenaInstrumento(insBaseDatos, pBaseDatos)))
             throw new ReglaNegocioException("El profesor no ensenia ese instrumento.");
         
-        if(fecha == null)
-            throw new ReglaNegocioException("La fecha no puede estar vacia.");
+        validarDuracion(duracion);
         
-        if(duracion <= 0)
-            throw new ReglaNegocioException("La duracion no puede ser menor o igual que cero");
-        
-        if(!(duracion == 30 || duracion == 45 || duracion == 60))
-            throw new ReglaNegocioException("La duracion solo puede ser de 30, 45 o 60");
-        
-        if(horaInicio == null)
-            throw new ReglaNegocioException("La fecha no puede estar vacia");
+        validarHorario(fecha, horaInicio, duracion);
         
         ArrayList<Clase> clasesEs = obtenerClasesProgramadasEstudiante(eBaseDatos.getId(), fecha, EstadoClase.PROGRAMADA);
         
-        if(chocaConClaseProgramada(horaInicio, duracion, clasesEs))
+        if(hayTraslape(horaInicio, duracion, clasesEs))
             throw new ReglaNegocioException("Ya hay una clase en esa hora");
         
-        ArrayList<Clase> clasesPro = obtenerClasesProgramadasProfesor(duracion, fecha, EstadoClase.PROGRAMADA);
+        ArrayList<Clase> clasesPro = obtenerClasesProgramadasProfesor(pBaseDatos.getId(), fecha, EstadoClase.PROGRAMADA);
         
-        if(chocaConClaseProgramada(horaInicio, duracion, clasesPro))
+        if(hayTraslape(horaInicio, duracion, clasesPro)) {
+            // System.out.println("EQNTRO AQUI POR VALIDCACION DEL PROFESOR CLASES");
             throw new ReglaNegocioException("el profesor ya tiene una clase en ese horario.");
+        }
         
         if(!claseDAO.insertar(new Clase(eBaseDatos, pBaseDatos, insBaseDatos, fecha, horaInicio, duracion)))
             throw new AccesoDatosException("No se pudo programar la clase.");
         
     } // fin del metodo Programar
     
-    public void reprogramar(int idClase, LocalDate fecha, LocalTime hora) throws ReglaNegocioException, AccesoDatosException {
+    public void reprogramar(int idClase, LocalDate fecha, LocalTime hora, int duracion) throws ReglaNegocioException, AccesoDatosException {
         Clase claseEncontrada = claseDAO.buscarPorId(idClase);
         
         if(claseEncontrada == null)
             throw new ReglaNegocioException("No se encontro la clase");
         
-        if(fecha == null)
-            throw new ReglaNegocioException("La fecha no puede estar vacia.");
+        validarDuracion(duracion);
         
-        if(hora == null)
-            throw new ReglaNegocioException("La hora no puede estar vacia");
-        
-        if(fecha.isBefore(claseEncontrada.getFecha()))
-            throw new ReglaNegocioException("La fecha debe ser mayor que la actual.");
+        validarHorario(fecha, hora, duracion);
         
         ArrayList<Clase> clasesEs = obtenerClasesProgramadasEstudiante(idClase, fecha, EstadoClase.PROGRAMADA);
         
-        if(chocaConClaseProgramada(hora, idClase, clasesEs))
+        if(hayTraslape(idClase, hora, duracion, clasesEs))
                 throw new ReglaNegocioException("El estudiante ya tiene una clase a esa hora.");
         
         ArrayList<Clase> clasesPro = 
                 obtenerClasesProgramadasProfesor(claseEncontrada.getProfesor().getId(), fecha, EstadoClase.PROGRAMADA);
         
-        if(chocaConClaseProgramada(hora, idClase, clasesPro))
+        if(hayTraslape(idClase, hora, idClase, clasesPro))
             throw new ReglaNegocioException("El profesor tiene una clase a esa hora.");
         
-        if(!claseDAO.reprogramarClase(idClase, fecha, EstadoClase.REPROGRAMADA, hora));
+        if(!claseDAO.reprogramarClase(idClase, fecha, EstadoClase.PROGRAMADA, hora));
     }
     
     /*
@@ -191,16 +194,41 @@ public class ClaseService {
        ===================================
     */
     
-    private boolean chocaConClaseProgramada(LocalTime horaInicio, int duracionNueva, ArrayList<Clase> clasesProgramadas) {
+    private boolean hayTraslape(LocalTime horaInicio, int duracionNueva, ArrayList<Clase> clasesProgramadas) {
         LocalTime horaFinNuevo = horaInicio.plusMinutes(duracionNueva);
         
         
         for (Clase clasesProgramada : clasesProgramadas) {
             LocalTime horaFinClase = clasesProgramada.getHoraInicio().plusMinutes(clasesProgramada.getDuracion());
             
-            if(horaInicio.isBefore(horaFinClase) 
-                && clasesProgramada.getHoraInicio().isBefore(horaFinNuevo) && clasesProgramada.getEstado().equals(EstadoClase.PROGRAMADA)) {
-                 return true;
+            if(clasesProgramada.getEstado().equals(EstadoClase.PROGRAMADA)) {
+                
+                if(horaInicio.isBefore(horaFinClase) 
+                    && clasesProgramada.getHoraInicio().isBefore(horaFinNuevo)) {
+                    // System.out.println("ENTRO POR AQUI VALIDACION DE HORA INICIO");
+                     return true;
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+     private boolean hayTraslape(int idClase, LocalTime horaInicio, int duracionNueva, ArrayList<Clase> clasesProgramadas) {
+        LocalTime horaFinNuevo = horaInicio.plusMinutes(duracionNueva);
+        
+        
+        for (Clase clasesProgramada : clasesProgramadas) {
+            LocalTime horaFinClase = clasesProgramada.getHoraInicio().plusMinutes(clasesProgramada.getDuracion());
+            
+            if(clasesProgramada.getEstado().equals(EstadoClase.PROGRAMADA)
+                && clasesProgramada.getId() != idClase) {
+                
+                if(horaInicio.isBefore(horaFinClase) 
+                    && clasesProgramada.getHoraInicio().isBefore(horaFinNuevo)) {
+                    // System.out.println("ENTRO POR AQUI VALIDACION DE HORA INICIO");
+                     return true;
+                }
             }
         }
         
@@ -210,7 +238,7 @@ public class ClaseService {
     
     private boolean ensenaInstrumento(Instrumento i, Profesor p) throws AccesoDatosException {
         
-        for (Instrumento instu : proDAO.listarInstrumentosProfesor(p)) {
+        for (Instrumento instu : proDAO.listarInstrumentosProfesor(p.getId())) {
                 if(i.getId() == instu.getId())
                     return true;
         }
@@ -241,5 +269,32 @@ public class ClaseService {
             return tarifaHora.multiply(horas).setScale(2, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(0.5));
         else
             return tarifaHora.multiply(horas).setScale(2, RoundingMode.HALF_UP);
+    }
+    
+    private void validarHorario(LocalDate fecha, LocalTime hora, int duracion) throws ReglaNegocioException {
+        if(fecha == null)
+            throw new ReglaNegocioException("La fecha no puede estar vacia.");
+        
+        if(fecha.isBefore(LocalDate.now()))
+            throw new ReglaNegocioException("Debe ser una fecha futura.");
+        
+         if(hora == null)
+            throw new ReglaNegocioException("La hora no puede estar vacia");
+        
+        LocalTime horaFin = hora.plusMinutes(duracion);
+        
+        if(fecha.getDayOfWeek().equals(DayOfWeek.SUNDAY))
+            throw new ReglaNegocioException("No se puede programar para domingo.");
+        
+        if(hora.isBefore(HORA_APERTURA))
+            throw new ReglaNegocioException("clase debe de empezar a las 8:00 o mas.");
+        
+        if(horaFin.isAfter(HORA_CIERRE))
+            throw new ReglaNegocioException("La clase no puede terminar despues de la hora de cierre.");
+    }
+    
+    private void validarDuracion(int duracion) throws ReglaNegocioException {
+        if(!(duracion == 30 || duracion == 45 || duracion == 60))
+            throw new ReglaNegocioException("La duracion solo puede ser de 30, 45 o 60");
     }
 }

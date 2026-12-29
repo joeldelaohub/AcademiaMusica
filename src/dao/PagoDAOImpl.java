@@ -57,8 +57,8 @@ public class PagoDAOImpl implements PagoDAO{
                             rs.getString("estudiante_telefono"),
                             rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
                             Nivel.valueOf(rs.getString("estudiante_nivel")),
-                            Tipo.valueOf("estudiante_tipo"),
-                            EstadoPersona.valueOf("estudiante_estado")
+                            Tipo.valueOf(rs.getString("estudiante_tipo")),
+                            EstadoPersona.valueOf(rs.getString("estudiante_estado"))
                     );
 
                     pagos.add(new Pago(
@@ -66,7 +66,7 @@ public class PagoDAOImpl implements PagoDAO{
                             estudiante,
                             rs.getBigDecimal("pago_monto"),
                             rs.getObject("pago_fecha", LocalDateTime.class),
-                            Metodo.valueOf("pago_metodo"),
+                            Metodo.valueOf(rs.getString("pago_metodo")),
                             rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
                     ));
                 }
@@ -114,8 +114,8 @@ public class PagoDAOImpl implements PagoDAO{
                             rs.getString("estudiante_telefono"),
                             rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
                             Nivel.valueOf(rs.getString("estudiante_nivel")),
-                            Tipo.valueOf("estudiante_tipo"),
-                            EstadoPersona.valueOf("estudiante_estado")
+                            Tipo.valueOf(rs.getString("estudiante_tipo")),
+                            EstadoPersona.valueOf(rs.getString("estudiante_estado"))
                     );
 
                     pagos.add(new Pago(
@@ -123,7 +123,7 @@ public class PagoDAOImpl implements PagoDAO{
                             estudiante,
                             rs.getBigDecimal("pago_monto"),
                             rs.getObject("pago_fecha", LocalDateTime.class),
-                            Metodo.valueOf("pago_metodo"),
+                            Metodo.valueOf(rs.getString("pago_metodo")),
                             rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
                     ));
                 }

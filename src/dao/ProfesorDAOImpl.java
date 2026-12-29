@@ -230,7 +230,7 @@ public class ProfesorDAOImpl implements ProfesorDAO{
     }
     
     @Override
-    public ArrayList<Instrumento> listarInstrumentosProfesor(Profesor p) throws AccesoDatosException {
+    public ArrayList<Instrumento> listarInstrumentosProfesor(int idProfesor) throws AccesoDatosException {
          ArrayList<Instrumento> instrumentos = new ArrayList<>();
         String query = """
                        SELECT ip.id_instrumento AS instrumento_id, i.nombre AS instrumento_nombre
@@ -242,7 +242,7 @@ public class ProfesorDAOImpl implements ProfesorDAO{
         try(Connection con = Conexion.conectar();
             PreparedStatement ps = con.prepareStatement(query)) {
             
-            ps.setInt(1, p.getId());
+            ps.setInt(1, idProfesor);
             
             try(ResultSet rs = ps.executeQuery()) {
                 while(rs.next()) {
