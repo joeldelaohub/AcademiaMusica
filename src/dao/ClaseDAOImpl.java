@@ -71,8 +71,8 @@ public class ClaseDAOImpl implements ClaseDAO{
                         rs.getString("estudiante_telefono"),
                         rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
                         Nivel.valueOf(rs.getString("estudiante_nivel")),
-                        Tipo.valueOf("estudiante_tipo"),
-                        EstadoPersona.valueOf("estudiante_estado")
+                        Tipo.valueOf(rs.getString("estudiante_tipo")),
+                        EstadoPersona.valueOf(rs.getString("estudiante_estado"))
                 );
                 
                 Profesor profesor = new Profesor(

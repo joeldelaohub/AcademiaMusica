@@ -138,6 +138,65 @@ public class PagoDAOImpl implements PagoDAO{
     }
     
     @Override
+    public ArrayList<Pago> obtenerPagosEstudiante(String correo) throws AccesoDatosException {
+        ArrayList<Pago> pagos = new ArrayList<>();
+        String query = """
+                       SELECT e.id AS estudiante_id, 
+                       e.nombre AS estudiante_nombre, 
+                       e.correo AS estudiante_correo, 
+                       e.telefono AS estudiante_telefono,
+                       e.fecha_inscripcion AS estudiante_fecha_inscripcion,
+                       e.nivel AS estudiante_nivel,
+                       e.tipo AS estudiante_tipo,
+                       e.estado AS estudiante_estado,
+                       p.id AS pago_id,
+                       p.monto AS pago_monto,
+                       p.fecha AS pago_fecha,
+                       p.metodo AS pago_metodo,
+                       p.concepto AS pago_concepto
+                       FROM pago p JOIN estudiante e ON p.id_estudiante = e.id
+                       WHERE e.correo = ?
+                       ORDER BY p.fecha DESC;
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, correo);
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                            rs.getInt("estudiante_id"),
+                            rs.getString("estudiante_nombre"),
+                            rs.getString("estudiante_correo"),
+                            rs.getString("estudiante_telefono"),
+                            rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                            Nivel.valueOf(rs.getString("estudiante_nivel")),
+                            Tipo.valueOf(rs.getString("estudiante_tipo")),
+                            EstadoPersona.valueOf(rs.getString("estudiante_estado"))
+                    );
+
+                    pagos.add(new Pago(
+                            rs.getInt("pago_id"),
+                            estudiante,
+                            rs.getBigDecimal("pago_monto"),
+                            rs.getObject("pago_fecha", LocalDateTime.class),
+                            Metodo.valueOf(rs.getString("pago_metodo")),
+                            rs.getString("pago_concepto") == null ? "Sin concepto": rs.getString("pago_concepto")
+                    ));
+                }
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener los pagos del estudiante", ex);
+        }
+        
+        return pagos;
+    }
+    
+    @Override
     public boolean insertar(Pago p) throws AccesoDatosException {
         String query = "INSERT INTO pago (id_estudiante, monto, fecha, metodo) VALUES (?,?,?,?)";
         

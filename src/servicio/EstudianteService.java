@@ -6,6 +6,7 @@ package servicio;
 
 import dao.AccesoDatosException;
 import dao.EstudianteDAO;
+import java.util.ArrayList;
 import modelo.EstadoPersona;
 import modelo.Estudiante;
 import modelo.Nivel;
@@ -18,6 +19,10 @@ public class EstudianteService {
 
     public EstudianteService(EstudianteDAO estudianteDAO) {
         this.estudianteDAO = estudianteDAO;
+    }
+    
+    public ArrayList<Estudiante> listar() throws AccesoDatosException {
+        return estudianteDAO.listar();
     }
     
     public Estudiante buscarPorId(int idEstudiante) throws AccesoDatosException {

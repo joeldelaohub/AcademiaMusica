@@ -38,6 +38,11 @@ public class PagoService {
         return pagoDAO.obtenerPagosEstudiante(encontrado.getId());
     }
     
+    public ArrayList<Pago> mostrarPagosEstudiante(String correo) throws ReglaNegocioException, AccesoDatosException {
+        
+        return pagoDAO.obtenerPagosEstudiante(correo);
+    }
+    
     public void registrarPago(Pago p) throws ReglaNegocioException, AccesoDatosException{
         Estudiante estudianteEncontrado = estudianteDAO.buscarPorId(p.getEstudiante().getId());
         

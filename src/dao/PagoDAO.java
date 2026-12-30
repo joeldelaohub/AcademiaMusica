@@ -20,5 +20,6 @@ public interface PagoDAO {
     boolean eliminar(int id) throws AccesoDatosException;
     BigDecimal totalPagado(int idEstudiante) throws AccesoDatosException;
     ArrayList<Pago> obtenerPagosEstudiante(int idEstudiante) throws AccesoDatosException;
+    ArrayList<Pago> obtenerPagosEstudiante(String correo) throws AccesoDatosException;
     BigDecimal ingresosDelMes() throws AccesoDatosException;
 }

@@ -21,7 +21,7 @@ public class ProfesorDAOImpl implements ProfesorDAO{
     @Override
     public ArrayList<Profesor> listar() throws AccesoDatosException{
         ArrayList<Profesor> profesores = new ArrayList<>();
-        String query = "SELECT * FROM profesores";
+        String query = "SELECT * FROM profesor";
         
         try(Connection con = Conexion.conectar();
             PreparedStatement ps = con.prepareStatement(query)){

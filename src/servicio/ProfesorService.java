@@ -22,6 +22,10 @@ public class ProfesorService {
         this.instrumentoDAO = instrumentoDAO;
     }
     
+    public ArrayList<Profesor> listar() throws AccesoDatosException {
+        return profesorDAO.listar();
+    }
+    
     public Profesor buscarPorId(int idProfesor) throws AccesoDatosException {
         return profesorDAO.buscarPorId(idProfesor);
     }
