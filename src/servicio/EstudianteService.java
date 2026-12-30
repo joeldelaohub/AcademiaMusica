@@ -25,6 +25,10 @@ public class EstudianteService {
         return estudianteDAO.listar();
     }
     
+    public ArrayList<Estudiante> filtrar(String texto) throws AccesoDatosException {
+        return estudianteDAO.filtrar(texto);
+    }
+    
     public Estudiante buscarPorId(int idEstudiante) throws AccesoDatosException {
         return estudianteDAO.buscarPorId(idEstudiante);
     }

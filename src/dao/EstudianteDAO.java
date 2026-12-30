@@ -22,4 +22,5 @@ public interface EstudianteDAO {
     boolean eliminar(int id) throws AccesoDatosException;
     boolean cambiarEstado(EstadoPersona estado, Estudiante e) throws AccesoDatosException;
     boolean subirNivel(Nivel nivelNuevo, Estudiante e) throws AccesoDatosException;
+    ArrayList<Estudiante> filtrar(String texto) throws AccesoDatosException;
 }

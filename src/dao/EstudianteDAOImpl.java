@@ -221,4 +221,40 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             throw new AccesoDatosException("No se pudo subir de nivel al Estudiante. Intentelo mas tarde", ex);
         }
     }
+    
+     @Override
+    public ArrayList<Estudiante> filtrar(String texto) throws AccesoDatosException{
+        ArrayList<Estudiante> estudiantes = new ArrayList<>();
+        String query = "SELECT * FROM estudiante WHERE correo LIKE ? OR nombre LIKE ? OR telefono LIKE ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, "%" + texto + "%");
+            ps.setString(2, "%" + texto + "%");
+            ps.setString(3, "%" + texto + "%");
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    estudiantes.add(new Estudiante(
+                            rs.getInt("id"),
+                            rs.getString("nombre"),
+                            rs.getString("correo"),
+                            rs.getString("telefono"),
+                            rs.getDate("fecha_inscripcion").toLocalDate(), 
+                            Nivel.valueOf(rs.getString("nivel")),
+                            Tipo.valueOf(rs.getString("tipo")),
+                            EstadoPersona.valueOf( rs.getString("estado"))
+                            )
+                    );
+                }
+            }
+            
+        }catch(SQLException e) {
+            e.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de los Estudiantes. Intentelo mas tarde", e);
+        }
+        
+        return estudiantes;
+    }
 }

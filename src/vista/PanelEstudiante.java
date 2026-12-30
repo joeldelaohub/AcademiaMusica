@@ -9,6 +9,9 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -25,6 +28,7 @@ import servicio.ReglaNegocioException;
 public class PanelEstudiante extends javax.swing.JPanel {
     private final DefaultTableModel modelo;
     private final EstudianteService estudianteService;
+    private final Timer tiempo;
     /**
      * Creates new form PanelEstudiante
      */
@@ -32,6 +36,29 @@ public class PanelEstudiante extends javax.swing.JPanel {
         initComponents();
         this.estudianteService = estudianteService;
         String[] columnas = {"nombre", "telefono", "correo", "fecha_inscripcion", "nivel", "tipo", "estado"};
+        
+        tiempo = new Timer(500, e ->  {
+            String textoLimpio = txtBuscar.getText().trim();
+            filtrar(textoLimpio);
+        });
+        tiempo.setRepeats(false);
+        
+        txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                tiempo.restart();
+            }
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                tiempo.restart();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                tiempo.restart();
+            }
+        });
         
         this.modelo = new DefaultTableModel(columnas, 0) {
              @Override
@@ -124,6 +151,27 @@ public class PanelEstudiante extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
         }
     }
+    
+     public void filtrar(String texto) {
+        modelo.setRowCount(0);
+        
+        try {
+            for (Estudiante e: estudianteService.filtrar(texto)) {
+                Object[] estudiante = {
+                    e.getNombre(),
+                    e.getCorreo(),
+                    e.getTelefono(),
+                    e.getFechaInscripcion().toString(),
+                    e.getNivel().name(),
+                    e.getTipo().name(),
+                    e.getEstado().name()
+                };
+                modelo.addRow(estudiante);
+            }
+        }catch(AccesoDatosException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -136,7 +184,7 @@ public class PanelEstudiante extends javax.swing.JPanel {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtBuscar = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         JTablaEstudiante = new javax.swing.JTable();
@@ -170,7 +218,7 @@ public class PanelEstudiante extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel2)
                 .addGap(18, 18, 18)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 181, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 181, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(98, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -179,7 +227,7 @@ public class PanelEstudiante extends javax.swing.JPanel {
                 .addGap(22, 22, 22)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel2))
                 .addContainerGap(30, Short.MAX_VALUE))
         );
@@ -314,6 +362,6 @@ public class PanelEstudiante extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField txtBuscar;
     // End of variables declaration//GEN-END:variables
 }
