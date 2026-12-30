@@ -35,8 +35,8 @@ public class EstudianteDAOImpl implements EstudianteDAO{
                 estudiantes.add(new Estudiante(
                         rs.getInt("id"),
                         rs.getString("nombre"),
-                        rs.getString("telefono"),
                         rs.getString("correo"),
+                        rs.getString("telefono"),
                         rs.getDate("fecha_inscripcion").toLocalDate(), 
                         Nivel.valueOf(rs.getString("nivel")),
                         Tipo.valueOf(rs.getString("tipo")),
@@ -174,9 +174,9 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             ps.setString(2, e.getTelefono());
             ps.setString(3, e.getCorreo());
             ps.setDate(4, Date.valueOf(e.getFechaInscripcion()));
-            ps.setObject(5, e.getNivel(), Types.OTHER);
-            ps.setObject(6, e.getTipo(), Types.OTHER);
-            ps.setObject(7, e.getEstado(), Types.OTHER);
+            ps.setString(5, e.getNivel().name());
+            ps.setString(6, e.getTipo().name());
+            ps.setString(7, e.getEstado().name());
             ps.setInt(8, e.getId());
             
             return ps.executeUpdate() > 0;

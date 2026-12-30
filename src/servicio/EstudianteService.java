@@ -78,15 +78,17 @@ public class EstudianteService {
         
         Estudiante estudianteEncontrado = estudianteDAO.buscarPorCorreo(correoLimpio);
         
-        if(estudianteEncontrado != null)
+        if(estudianteEncontrado != null && estudianteEncontrado.getId() != e.getId())
             throw new ReglaNegocioException("Ya existe un estudiante con ese correo");
         
-        if(!correoLimpio.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
+        if(!(correoLimpio.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")))
             throw new ReglaNegocioException("Correo Invalido. Escribe nuevamente tu correo");
         
+        e.setNombre(nombreLimpio);
+        e.setCorreo(correoLimpio);
+        e.setTelefono(telefonoLimpio);
         
-        if(!estudianteDAO.actualizar(new Estudiante(nombreLimpio, correoLimpio, 
-                telefonoLimpio, e.getNivel(), e.getTipo())))
+        if(!estudianteDAO.actualizar(e))
             throw new ReglaNegocioException("No se pudo actualizar el Estudiante.");
     }
     

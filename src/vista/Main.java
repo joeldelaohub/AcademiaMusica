@@ -16,10 +16,6 @@ import servicio.PagoService;
 import servicio.ProfesorService;
 import servicio.SaldoService;
 
-/**
- *
- * @author joeld
- */
 public class Main {
     public static void main(String[] args) {
         Navegador navegador = new  Navegador();

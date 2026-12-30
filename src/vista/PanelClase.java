@@ -44,7 +44,7 @@ public class PanelClase extends javax.swing.JPanel {
         
         
         JTablaProfesor.getColumnModel().getColumn(6).setCellRenderer(new DefaultTableCellRenderer(){
-             @Override
+            @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object v, boolean sel, boolean foc, int r, int c) {
                 

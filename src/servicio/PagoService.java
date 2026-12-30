@@ -40,7 +40,7 @@ public class PagoService {
     
     public ArrayList<Pago> mostrarPagosEstudiante(String correo) throws ReglaNegocioException, AccesoDatosException {
         
-        return pagoDAO.obtenerPagosEstudiante(correo);
+        return pagoDAO.obtenerPagosCorreoEstudiante(correo);
     }
     
     public void registrarPago(Pago p) throws ReglaNegocioException, AccesoDatosException{

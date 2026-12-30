@@ -138,7 +138,7 @@ public class PagoDAOImpl implements PagoDAO{
     }
     
     @Override
-    public ArrayList<Pago> obtenerPagosEstudiante(String correo) throws AccesoDatosException {
+    public ArrayList<Pago> obtenerPagosCorreoEstudiante(String correo) throws AccesoDatosException {
         ArrayList<Pago> pagos = new ArrayList<>();
         String query = """
                        SELECT e.id AS estudiante_id, 

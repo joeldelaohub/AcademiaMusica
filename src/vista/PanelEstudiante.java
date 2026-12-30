@@ -1,16 +1,22 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package vista;
 
 import dao.AccesoDatosException;
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import modelo.EstadoPersona;
 import modelo.Estudiante;
 import servicio.EstudianteService;
+import servicio.ReglaNegocioException;
 
 /**
  *
@@ -37,6 +43,56 @@ public class PanelEstudiante extends javax.swing.JPanel {
         JTablaEstudiante.setModel(modelo);
         
         
+        JTablaEstudiante.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+           @Override
+           public void valueChanged(ListSelectionEvent e) {
+               if(!e.getValueIsAdjusting()) {
+                   int indice = JTablaEstudiante.getSelectedRow();
+                   
+                   if(indice == -1) {
+                       
+                   } else {
+                        try {
+                            Estudiante estudiante = estudianteService.listar().get(indice);
+
+                            if(estudiante.getEstado() == EstadoPersona.ACTIVO) {
+                                btnEstado.setText("Desactivar");
+                            } else {
+                                btnEstado.setText("Reactivar");
+                            }
+                        }catch(AccesoDatosException ex) {
+                            JOptionPane.showMessageDialog(JTablaEstudiante, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+                        }
+                   }
+                   
+               } 
+           }
+       });
+        
+       JTablaEstudiante.getColumnModel().getColumn(6).setCellRenderer(new DefaultTableCellRenderer() {
+           @Override
+           public Component getTableCellRendererComponent(
+                    JTable t, Object v, boolean sel, boolean foc, int r, int c) {
+                
+                Component comp = super.getTableCellRendererComponent(t, v, sel, foc, r, c);
+                if(!sel) {
+                    String s = String.valueOf(v);
+                    
+                    switch(s) {
+                        case "ACTIVO":
+                            comp.setBackground(Color.GREEN);
+                            break;
+                        case "INACTIVO":
+                            comp.setBackground(Color.GRAY);
+                            break;
+                    }
+                    comp.setForeground(Color.BLACK);
+                }
+                
+                return comp;
+            }
+        });
+        
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentShown(ComponentEvent e) {
@@ -55,8 +111,8 @@ public class PanelEstudiante extends javax.swing.JPanel {
             for (Estudiante e: estudianteService.listar()) {
                 Object[] estudiante = {
                     e.getNombre(),
-                    e.getTelefono(),
                     e.getCorreo(),
+                    e.getTelefono(),
                     e.getFechaInscripcion().toString(),
                     e.getNivel().name(),
                     e.getTipo().name(),
@@ -85,9 +141,9 @@ public class PanelEstudiante extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         JTablaEstudiante = new javax.swing.JTable();
         jPanel2 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        Desactivar = new javax.swing.JButton();
+        btnNuevo = new javax.swing.JButton();
+        btnEditar = new javax.swing.JButton();
+        btnEstado = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(204, 204, 204));
         setLayout(new java.awt.BorderLayout());
@@ -115,7 +171,7 @@ public class PanelEstudiante extends javax.swing.JPanel {
                 .addComponent(jLabel2)
                 .addGap(18, 18, 18)
                 .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 181, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(89, Short.MAX_VALUE))
+                .addContainerGap(98, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -141,6 +197,7 @@ public class PanelEstudiante extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        JTablaEstudiante.setMinimumSize(new java.awt.Dimension(50, 80));
         jScrollPane1.setViewportView(JTablaEstudiante);
 
         add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -148,11 +205,14 @@ public class PanelEstudiante extends javax.swing.JPanel {
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
         jPanel2.setForeground(new java.awt.Color(50, 50, 50));
 
-        jButton1.setText("Nuevo");
+        btnNuevo.setText("Nuevo");
+        btnNuevo.addActionListener(this::btnNuevoActionPerformed);
 
-        jButton2.setText("Editar");
+        btnEditar.setText("Editar");
+        btnEditar.addActionListener(this::btnEditarActionPerformed);
 
-        Desactivar.setText("Desactivar");
+        btnEstado.setText("Desactivar");
+        btnEstado.addActionListener(this::btnEstadoActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -160,33 +220,95 @@ public class PanelEstudiante extends javax.swing.JPanel {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(222, 222, 222)
-                .addComponent(jButton1)
+                .addComponent(btnNuevo)
                 .addGap(39, 39, 39)
-                .addComponent(jButton2)
+                .addComponent(btnEditar)
                 .addGap(41, 41, 41)
-                .addComponent(Desactivar)
-                .addContainerGap(278, Short.MAX_VALUE))
+                .addComponent(btnEstado)
+                .addContainerGap(287, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(36, 36, 36)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2)
-                    .addComponent(Desactivar))
+                    .addComponent(btnNuevo)
+                    .addComponent(btnEditar)
+                    .addComponent(btnEstado))
                 .addContainerGap(37, Short.MAX_VALUE))
         );
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnNuevoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoActionPerformed
+        // TODO add your handling code here:
+        
+        CrudEstudiante dialogo = new CrudEstudiante((JFrame) SwingUtilities.getWindowAncestor(this), true, estudianteService);
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setVisible(true);
+        
+        actualizarTabla();
+    }//GEN-LAST:event_btnNuevoActionPerformed
+
+    private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
+        // TODO add your handling code here:
+        int fila = JTablaEstudiante.getSelectedRow();
+        
+        if(fila == -1) {
+            JOptionPane.showMessageDialog(this, "No se Selecciono ninguna fila", "Fila Invalida", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                Estudiante estudianteEncontrado = estudianteService.listar().get(fila);
+
+                CrudEstudiante dialogo = new CrudEstudiante((JFrame) SwingUtilities.getWindowAncestor(this), true, 
+                                estudianteService, estudianteEncontrado);
+                
+                dialogo.setLocationRelativeTo(this);
+                dialogo.setVisible(true);
+
+                actualizarTabla();
+            }catch(AccesoDatosException ex) {
+                JOptionPane.showMessageDialog(this, "No se pudo realizar la Edicion", "Sin Respuesta", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnEditarActionPerformed
+
+    private void btnEstadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEstadoActionPerformed
+        // TODO add your handling code here:
+        int fila = JTablaEstudiante.getSelectedRow();
+        
+        if(fila == -1) {
+            JOptionPane.showMessageDialog(this, "No se Selecciono ninguna fila", "Fila Invalida", JOptionPane.WARNING_MESSAGE);
+        }else {
+            try {
+                Estudiante estudianteEncontrado = estudianteService.listar().get(fila);
+                
+                if(estudianteEncontrado.getEstado() == EstadoPersona.ACTIVO) {
+                    
+                    estudianteService.desactivar(EstadoPersona.INACTIVO, estudianteEncontrado);
+                    
+                    actualizarTabla();
+                } else {
+                    estudianteService.reactivar(EstadoPersona.ACTIVO, estudianteEncontrado);
+                    
+                    actualizarTabla();
+                }
+
+            }catch(AccesoDatosException ex) {
+                JOptionPane.showMessageDialog(this, "No se pudo realizar la Edicion", "Sin Respuesta", JOptionPane.ERROR_MESSAGE);
+            }catch(ReglaNegocioException ex) {
+                JOptionPane.showMessageDialog(this, "No se pudo realizar la Edicion", "Sin Respuesta", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnEstadoActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton Desactivar;
     private javax.swing.JTable JTablaEstudiante;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton btnEditar;
+    private javax.swing.JButton btnEstado;
+    private javax.swing.JButton btnNuevo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
