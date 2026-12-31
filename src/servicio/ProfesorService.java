@@ -26,6 +26,10 @@ public class ProfesorService {
         return profesorDAO.listar();
     }
     
+    public ArrayList<Profesor> filtrar(String texto) throws AccesoDatosException {
+        return profesorDAO.filtrar(texto);
+    }
+    
     public Profesor buscarPorId(int idProfesor) throws AccesoDatosException {
         return profesorDAO.buscarPorId(idProfesor);
     }

@@ -48,6 +48,39 @@ public class ProfesorDAOImpl implements ProfesorDAO{
     }
     
     @Override
+    public ArrayList<Profesor> filtrar(String texto) throws AccesoDatosException{
+        ArrayList<Profesor> profesores = new ArrayList<>();
+        String query = "SELECT * FROM profesor WHERE correo LIKE ? OR nombre LIKE ? OR telefono LIKE ?";
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)){
+            
+            ps.setString(1, "%" + texto + "%");
+            ps.setString(2, "%" + texto + "%");
+            ps.setString(3, "%" + texto + "%");
+            
+            try( ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    profesores.add(new Profesor(
+                            rs.getInt("id"),
+                            rs.getString("nombre"),
+                            rs.getString("correo"),
+                            rs.getString("telefono"),
+                            rs.getBigDecimal("tarifa_hora"),
+                            EstadoPersona.valueOf(rs.getString("estado"))
+                    ));
+                }
+            }
+            
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de profesores", ex);
+        }
+        
+        return profesores;
+    }
+    
+    @Override
     public boolean insertar(Profesor p) throws AccesoDatosException{
         String query = """
                        INSERT INTO profesor (nombre, correo, tarifa_hora, estado, telefono)
