@@ -5,10 +5,14 @@
 package vista;
 
 import dao.AccesoDatosException;
+import javax.swing.ComboBoxModel;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import modelo.Instrumento;
 import modelo.Profesor;
+import servicio.InstrumentoService;
 import servicio.ProfesorService;
 import servicio.ReglaNegocioException;
 
@@ -23,23 +27,29 @@ public class JDInstrumentos extends javax.swing.JDialog {
     private final ProfesorService profeService;
     private final Profesor profe;
     private final DefaultTableModel modelo;
+    private  DefaultComboBoxModel modeloCombo;
+    private final InstrumentoService instrumentoServ;
     /**
      * Creates new form JDInstrumentos
      */
-    public JDInstrumentos(java.awt.Frame parent, boolean modal, ProfesorService profeService, Profesor profe) {
+    public JDInstrumentos(java.awt.Frame parent, boolean modal, ProfesorService profeService, Profesor profe, InstrumentoService instrumentoServ) {
         super(parent, modal);
         initComponents();
         this.profeService = profeService;
         this.profe = profe;
+        this.instrumentoServ = instrumentoServ;
         
         jLabel1.setText("Instrumentos de " +  profe.getNombre());
         String[] columnas = {"id", "Nombre"};
         
         modelo = new DefaultTableModel(columnas, 0);
+        modeloCombo = new DefaultComboBoxModel();
         
+        cmbInstrumento.setModel(modeloCombo);
         JTablaInstrumentos.setModel(modelo);
         
         actualizarTabla();
+        llenarCombo();
     }
     
     public void actualizarTabla() {
@@ -59,6 +69,20 @@ public class JDInstrumentos extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
         }
     }
+    
+    public void llenarCombo() {
+        modeloCombo.removeAllElements();
+        
+        try {
+            
+            for (Instrumento i: instrumentoServ.mostrarInstrumentos()) {
+                    Object instrumento = i.getNombre();
+                    modeloCombo.addElement(instrumento);
+            }
+        }catch(AccesoDatosException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -73,10 +97,14 @@ public class JDInstrumentos extends javax.swing.JDialog {
         jScrollPane1 = new javax.swing.JScrollPane();
         JTablaInstrumentos = new javax.swing.JTable();
         jLabel2 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        btnCrearInstrumento = new javax.swing.JButton();
+        cmbInstrumento = new javax.swing.JComboBox<>();
+        jLabel3 = new javax.swing.JLabel();
+        txtInstrumento = new javax.swing.JTextField();
+        btnAgregar = new javax.swing.JButton();
+        btnAsignar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setBackground(new java.awt.Color(204, 204, 204));
 
         jLabel1.setBackground(new java.awt.Color(204, 204, 204));
         jLabel1.setFont(new java.awt.Font("JetBrains Mono NL ExtraBold", 0, 18)); // NOI18N
@@ -100,9 +128,18 @@ public class JDInstrumentos extends javax.swing.JDialog {
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Asignar un Instrumento");
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbInstrumento.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        btnCrearInstrumento.setText("Nuevo Instrumento");
+        jLabel3.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel3.setText("Ingresa un nuevo instrumento");
+
+        btnAgregar.setBackground(new java.awt.Color(204, 204, 204));
+        btnAgregar.setIcon(new javax.swing.ImageIcon("C:\\Users\\joeld\\Downloads\\check-mark icon.png")); // NOI18N
+        btnAgregar.addActionListener(this::btnAgregarActionPerformed);
+
+        btnAsignar.setBackground(new java.awt.Color(204, 204, 204));
+        btnAsignar.setIcon(new javax.swing.ImageIcon("C:\\Users\\joeld\\Downloads\\check-mark icon.png")); // NOI18N
+        btnAsignar.addActionListener(this::btnAsignarActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -111,15 +148,21 @@ public class JDInstrumentos extends javax.swing.JDialog {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 514, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 644, Short.MAX_VALUE)
                     .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnCrearInstrumento)
-                        .addGap(11, 11, 11)))
+                        .addComponent(cmbInstrumento, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnAsignar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtInstrumento, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -130,23 +173,76 @@ public class JDInstrumentos extends javax.swing.JDialog {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCrearInstrumento))
-                .addContainerGap(82, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(btnAgregar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel2)
+                            .addComponent(cmbInstrumento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel3)
+                            .addComponent(txtInstrumento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(btnAsignar, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(83, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarActionPerformed
+        // TODO add your handling code here:
+        String instrumento = txtInstrumento.getText().trim();
+        
+        if(instrumento.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "El nombre no puede estar vacio");
+            
+        } else {
+            try {
+                instrumentoServ.agregarInstrumento(instrumento);
+                
+                JOptionPane.showMessageDialog(this, "Instrumento Agregado!", "Instrumento Agregado", JOptionPane.INFORMATION_MESSAGE);
+                llenarCombo();
+            }catch(AccesoDatosException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+            }catch(ReglaNegocioException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnAgregarActionPerformed
+
+    private void btnAsignarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAsignarActionPerformed
+        // TODO add your handling code here:
+        int seleccionado = cmbInstrumento.getSelectedIndex();
+        
+        if(seleccionado == -1) {
+            JOptionPane.showConfirmDialog(this, "No Se Selecciono una fila", "Fila Invalida", JOptionPane.WARNING_MESSAGE);
+            
+        } else {
+            
+            try {
+                Instrumento instrumento = instrumentoServ.mostrarInstrumentos().get(seleccionado);
+                
+                profeService.asignarInstrumento(profe, instrumento);
+                JOptionPane.showMessageDialog(this, "Instrumento Asignado!", "Instrumento Asignado", JOptionPane.INFORMATION_MESSAGE);
+                actualizarTabla();
+            }catch(AccesoDatosException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+            }catch(ReglaNegocioException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+        
+    }//GEN-LAST:event_btnAsignarActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable JTablaInstrumentos;
-    private javax.swing.JButton btnCrearInstrumento;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JButton btnAgregar;
+    private javax.swing.JButton btnAsignar;
+    private javax.swing.JComboBox<String> cmbInstrumento;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTextField txtInstrumento;
     // End of variables declaration//GEN-END:variables
 }

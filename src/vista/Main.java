@@ -12,6 +12,7 @@ import dao.ProfesorDAO;
 import dao.ProfesorDAOImpl;
 import servicio.ClaseService;
 import servicio.EstudianteService;
+import servicio.InstrumentoService;
 import servicio.PagoService;
 import servicio.ProfesorService;
 import servicio.SaldoService;
@@ -31,8 +32,9 @@ public class Main {
         SaldoService salService = new SaldoService(estuDAO, claseDAO, pagoDAO);
         ClaseService claseService = new ClaseService(claseDAO, estuDAO, profesorDAO, instrumentoDAO, salService);
         PagoService pagoService = new PagoService(pagoDAO, estuDAO);
+        InstrumentoService instrumentoService = new InstrumentoService(instrumentoDAO);
         
-        PantallaPrincipal pantalla = new PantallaPrincipal(navegador, estuService, profeService, claseService, pagoService, salService);
+        PantallaPrincipal pantalla = new PantallaPrincipal(navegador, estuService, profeService, claseService, pagoService, salService, instrumentoService);
         pantalla.setLocationRelativeTo(null);
         pantalla.setVisible(true);
     }

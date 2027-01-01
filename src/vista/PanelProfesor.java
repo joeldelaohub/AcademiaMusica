@@ -21,6 +21,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import modelo.EstadoPersona;
 import modelo.Profesor;
+import servicio.InstrumentoService;
 import servicio.ProfesorService;
 import servicio.ReglaNegocioException;
 
@@ -32,12 +33,15 @@ public class PanelProfesor extends javax.swing.JPanel {
     private final DefaultTableModel modelo;
     private final ProfesorService profeService;
     private final Timer tiempo;
+    private final InstrumentoService instrumentoServ;
     /**
      * Creates new form PanelEstudiante
      */
-    public PanelProfesor( ProfesorService profeService) {
+    public PanelProfesor( ProfesorService profeService, InstrumentoService instrumentoServ) {
         initComponents();
         this.profeService = profeService;
+        this.instrumentoServ = instrumentoServ;
+        
         String[] columnas = {"nombre", "correo", "tarifa_hora", "telefono", "estado"};
         
         tiempo = new Timer(500, e ->  {
@@ -367,13 +371,17 @@ public class PanelProfesor extends javax.swing.JPanel {
         // TODO add your handling code here:
         int fila = JTablaProfesor.getSelectedRow();
         
-        try{
-            Profesor profe = profeService.listar().get(fila);
-            JDInstrumentos dialogo = new JDInstrumentos((JFrame) SwingUtilities.getWindowAncestor(this), true, profeService, profe);
-            dialogo.setLocationRelativeTo(this);
-            dialogo.setVisible(true);
-        }catch(AccesoDatosException ex) {
-            JOptionPane.showMessageDialog(this, "No se pudo realizar la Consulta", "Sin Respuesta", JOptionPane.ERROR_MESSAGE);
+        if(fila == -1) {
+            JOptionPane.showConfirmDialog(this, "No se selecciono ninguna fila", "Fila Invalida", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try{
+                Profesor profe = profeService.listar().get(fila);
+                JDInstrumentos dialogo = new JDInstrumentos((JFrame) SwingUtilities.getWindowAncestor(this), true, profeService, profe, instrumentoServ);
+                dialogo.setLocationRelativeTo(this);
+                dialogo.setVisible(true);
+            }catch(AccesoDatosException ex) {
+                JOptionPane.showMessageDialog(this, "No se pudo realizar la Consulta", "Sin Respuesta", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }//GEN-LAST:event_btnInstrumentoActionPerformed
 

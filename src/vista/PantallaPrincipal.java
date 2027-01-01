@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import servicio.ClaseService;
 import servicio.EstudianteService;
+import servicio.InstrumentoService;
 import servicio.PagoService;
 import servicio.ProfesorService;
 import servicio.SaldoService;
@@ -16,13 +17,13 @@ public class PantallaPrincipal extends javax.swing.JFrame {
     private final Color COLOR_SIDEBAR = new Color(240, 248, 255);
     
     public PantallaPrincipal(Navegador navegador, EstudianteService estudianteService, ProfesorService profeService,
-            ClaseService claseService, PagoService pagoService, SaldoService saldoService) {
+            ClaseService claseService, PagoService pagoService, SaldoService saldoService, InstrumentoService instrumentoService) {
         initComponents();
         setTitle("App de Gestion Academica");
         this.navegador = navegador;
         
         navegador.agregar(new PanelEstudiante(estudianteService), "estudiante");
-        navegador.agregar(new PanelProfesor(profeService), "profesor");
+        navegador.agregar(new PanelProfesor(profeService, instrumentoService), "profesor");
         navegador.agregar(new PanelClase(claseService), "clase");
         navegador.agregar(new PanelPago(pagoService, estudianteService, saldoService), "pago");
         panelPrincipal.add(navegador.getPanel(), BorderLayout.CENTER);
