@@ -24,6 +24,10 @@ public class InstrumentoService {
         return instrumentoDAO.listar();
     }
     
+    public Instrumento buscarPorNombre(String nombre) throws AccesoDatosException {
+        return instrumentoDAO.buscarPorNombre(nombre);
+    }
+    
     public void agregarInstrumento(String nombre) throws ReglaNegocioException, AccesoDatosException{
         
         String nombreLimpio = nombre.trim();

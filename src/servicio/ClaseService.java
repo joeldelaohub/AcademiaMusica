@@ -84,15 +84,13 @@ public class ClaseService {
     */
     
     public void programar(Estudiante e, Profesor p, Instrumento i, LocalDate fecha, int duracion, LocalTime horaInicio)throws ReglaNegocioException, AccesoDatosException {
-        Estudiante eBaseDatos = estuDAO.buscarPorId(e.getId());
-        
-        if(eBaseDatos == null)
+        if(e == null)
             throw new ReglaNegocioException("No existe ese Estudiante.");
         
-        if(salService.calcularSaldo(eBaseDatos.getId()).compareTo(BigDecimal.ONE) > 1000)
+        if(salService.calcularSaldo(e.getId()).compareTo(BigDecimal.ONE) > 1000)
             throw new ReglaNegocioException("No puedes programar clases. Cancela tu saldo pendiente.");
         
-        Profesor pBaseDatos = proDAO.buscarPorId(p.getId());
+        Profesor pBaseDatos = proDAO.buscarPorCorreo(p.getCorreo().trim());
         
         if(pBaseDatos == null)
             throw new ReglaNegocioException("No existe ese profesor.");
@@ -109,7 +107,7 @@ public class ClaseService {
         
         validarHorario(fecha, horaInicio, duracion);
         
-        ArrayList<Clase> clasesEs = obtenerClasesProgramadasEstudiante(eBaseDatos.getId(), fecha, EstadoClase.PROGRAMADA);
+        ArrayList<Clase> clasesEs = obtenerClasesProgramadasEstudiante(e.getId(), fecha, EstadoClase.PROGRAMADA);
         
         if(hayTraslape(horaInicio, duracion, clasesEs))
             throw new ReglaNegocioException("Ya hay una clase en esa hora");
@@ -121,7 +119,7 @@ public class ClaseService {
             throw new ReglaNegocioException("el profesor ya tiene una clase en ese horario.");
         }
         
-        if(!claseDAO.insertar(new Clase(eBaseDatos, pBaseDatos, insBaseDatos, fecha, horaInicio, duracion)))
+        if(!claseDAO.insertar(new Clase(e, pBaseDatos, insBaseDatos, fecha, horaInicio, duracion)))
             throw new AccesoDatosException("No se pudo programar la clase.");
         
     } // fin del metodo Programar
@@ -236,7 +234,7 @@ public class ClaseService {
     }
     
     
-    private boolean ensenaInstrumento(Instrumento i, Profesor p) throws AccesoDatosException {
+    public boolean ensenaInstrumento(Instrumento i, Profesor p) throws AccesoDatosException {
         
         for (Instrumento instu : proDAO.listarInstrumentosProfesor(p.getId())) {
                 if(i.getId() == instu.getId())

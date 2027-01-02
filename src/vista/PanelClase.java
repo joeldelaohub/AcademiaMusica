@@ -10,12 +10,17 @@ import java.awt.Component;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.JCheckBox;
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import modelo.Clase;
 import servicio.ClaseService;
+import servicio.EstudianteService;
+import servicio.InstrumentoService;
+import servicio.ProfesorService;
 
 /**
  *
@@ -24,12 +29,21 @@ import servicio.ClaseService;
 public class PanelClase extends javax.swing.JPanel {
     private final DefaultTableModel modelo;
     private final ClaseService claseService;
+    private final ProfesorService profeServ;
+    private final EstudianteService estudianteServ;
+    private final InstrumentoService instrumentoServ;
+    private final ClaseService claseServ;
     /**
      * Creates new form PanelEstudiante
      */
-    public PanelClase(ClaseService claseService) {
+    public PanelClase(ClaseService claseService, ProfesorService profeServ, 
+            EstudianteService estudianteServ, InstrumentoService instrumentoServ) {
         initComponents();
         this.claseService = claseService;
+        this.profeServ = profeServ;
+        this.estudianteServ = estudianteServ;
+        this.instrumentoServ = instrumentoServ;
+        this.claseServ = claseService;
         
         String[] columnas = {"Estudiante", "Profesor", 
             "Instrumento", "fecha", "hora_inicio", "duracion", "estado", "Detalles"};
@@ -179,6 +193,7 @@ public class PanelClase extends javax.swing.JPanel {
         jPanel2.setForeground(new java.awt.Color(50, 50, 50));
 
         btnProgramar.setText("programar");
+        btnProgramar.addActionListener(this::btnProgramarActionPerformed);
 
         btnMarcarRealizar.setText("Marcar como Realizada");
 
@@ -210,6 +225,17 @@ public class PanelClase extends javax.swing.JPanel {
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnProgramarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProgramarActionPerformed
+        // TODO add your handling code here:
+        
+        JDProgramarClase dialogo = new JDProgramarClase((JFrame) SwingUtilities.getWindowAncestor(this), true, 
+                profeServ, estudianteServ, instrumentoServ, claseServ);
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setVisible(true);
+        
+        actualizarTabla();
+    }//GEN-LAST:event_btnProgramarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

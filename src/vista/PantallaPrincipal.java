@@ -24,7 +24,7 @@ public class PantallaPrincipal extends javax.swing.JFrame {
         
         navegador.agregar(new PanelEstudiante(estudianteService), "estudiante");
         navegador.agregar(new PanelProfesor(profeService, instrumentoService), "profesor");
-        navegador.agregar(new PanelClase(claseService), "clase");
+        navegador.agregar(new PanelClase(claseService,profeService, estudianteService, instrumentoService), "clase");
         navegador.agregar(new PanelPago(pagoService, estudianteService, saldoService), "pago");
         panelPrincipal.add(navegador.getPanel(), BorderLayout.CENTER);
         
