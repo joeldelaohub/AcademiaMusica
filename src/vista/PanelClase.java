@@ -14,6 +14,9 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import modelo.Clase;
@@ -34,6 +37,7 @@ public class PanelClase extends javax.swing.JPanel {
     private final EstudianteService estudianteServ;
     private final InstrumentoService instrumentoServ;
     private final ClaseService claseServ;
+    private final Timer time;
     /**
      * Creates new form PanelEstudiante
      */
@@ -48,6 +52,29 @@ public class PanelClase extends javax.swing.JPanel {
         
         String[] columnas = {"Estudiante", "Profesor", 
             "Instrumento", "fecha", "hora_inicio", "duracion", "estado", "Detalles"};
+        
+        time = new Timer(1000, e -> {
+            String textoLimpio = txtBuscar.getText().trim();
+            filtrar(textoLimpio);
+        });
+        
+        txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                time.restart();
+            }
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                time.restart();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                time.restart();
+            }
+        });
+        
         
         this.modelo = new DefaultTableModel(columnas, 0) {
             @Override
@@ -113,6 +140,28 @@ public class PanelClase extends javax.swing.JPanel {
         }
     }
     
+    public void filtrar(String texto) {
+        modelo.setRowCount(0);
+        
+        try {
+            for (Clase c: claseService.filtrar(texto)) {
+                Object[] clase = {
+                    c.getEstudiante().getNombre(),
+                    c.getProfesor().getNombre(),
+                    c.getInstrumento().getNombre(),
+                    c.getFecha().toString(),
+                    c.getHoraInicio().toString(),
+                    c.getDuracion(),
+                    c.getEstado().name(),
+                    "Ver mas Detalles"
+                };
+                modelo.addRow(clase);
+            }
+        }catch(AccesoDatosException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -124,8 +173,7 @@ public class PanelClase extends javax.swing.JPanel {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        btnFiltrar = new javax.swing.JButton();
-        jTextField1 = new javax.swing.JTextField();
+        txtBuscar = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         JTablaClase = new javax.swing.JTable();
         jPanel2 = new javax.swing.JPanel();
@@ -143,11 +191,15 @@ public class PanelClase extends javax.swing.JPanel {
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("Tabla de Clases");
 
-        btnFiltrar.setFont(new java.awt.Font("JetBrains Mono ExtraBold", 0, 12)); // NOI18N
-        btnFiltrar.setIcon(new javax.swing.ImageIcon("C:\\Users\\joeld\\Downloads\\filter icon.png")); // NOI18N
-        btnFiltrar.setText("Filtrar");
-
-        jTextField1.setText("buscar por palabra");
+        txtBuscar.setText("buscar por palabra");
+        txtBuscar.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                txtBuscarFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtBuscarFocusLost(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -157,10 +209,8 @@ public class PanelClase extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 456, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnFiltrar)
-                .addContainerGap(70, Short.MAX_VALUE))
+                .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(168, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -168,8 +218,7 @@ public class PanelClase extends javax.swing.JPanel {
                 .addGap(22, 22, 22)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnFiltrar)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(30, Short.MAX_VALUE))
         );
 
@@ -284,17 +333,26 @@ public class PanelClase extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_btnCancelarActionPerformed
 
+    private void txtBuscarFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtBuscarFocusGained
+        // TODO add your handling code here:
+        txtBuscar.setText("");
+    }//GEN-LAST:event_txtBuscarFocusGained
+
+    private void txtBuscarFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtBuscarFocusLost
+        // TODO add your handling code here:
+        txtBuscar.setText("Buscar por una palabra");
+    }//GEN-LAST:event_txtBuscarFocusLost
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable JTablaClase;
     private javax.swing.JButton btnCancelar;
-    private javax.swing.JButton btnFiltrar;
     private javax.swing.JButton btnMarcarRealizar;
     private javax.swing.JButton btnProgramar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField txtBuscar;
     // End of variables declaration//GEN-END:variables
 }

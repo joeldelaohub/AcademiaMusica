@@ -109,6 +109,94 @@ public class ClaseDAOImpl implements ClaseDAO{
     }
     
     @Override
+    public ArrayList<Clase> filtrar(String texto) throws AccesoDatosException{
+        ArrayList<Clase> clases = new ArrayList<>();
+        String query = """
+                      SELECT 
+                       c.id AS clase_id,
+                       e.id AS estudiante_id, 
+                       p.id AS profesor_id, 
+                       i.id AS instrumento_id, 
+                       e.nombre AS estudiante_nombre, 
+                       e.correo AS estudiante_correo, 
+                       e.telefono AS estudiante_telefono,
+                       e.fecha_inscripcion AS estudiante_fecha_inscripcion,
+                       e.nivel AS estudiante_nivel,
+                       e.tipo AS estudiante_tipo,
+                       e.estado AS estudiante_estado,
+                       p.nombre AS profesor_nombre, 
+                       p.correo AS profesor_correo,
+                       p.telefono AS profesor_telefono,
+                       p.tarifa_hora AS profesor_tarifa_hora, 
+                       p.estado AS profesor_estado,
+                       i.nombre AS instrumento_nombre,
+                       c.fecha AS clase_fecha, 
+                       c.hora_inicio AS clase_hora_inicio, 
+                       c.duracion AS clase_duracion, 
+                       c.estado AS clase_estado,
+                       c.fecha_cancelacion AS clase_fecha_cancelacion,
+                       c.monto_cobrado AS clase_monto_cobrado
+                       FROM clase c JOIN estudiante e ON c.id_estudiante = e.id 
+                       JOIN profesor p ON c.id_profesor = p.id
+                       JOIN instrumento i ON c.id_instrumento = i.id
+                       WHERE e.nombre LIKE ? OR p.nombre LIKE ? OR i.nombre LIKE ?
+                       """;
+        
+        try(Connection con = Conexion.conectar();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            
+            ps.setString(1, "%" + texto + "%");
+            ps.setString(2, "%" + texto + "%");
+            ps.setString(3, "%" + texto + "%");
+            
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    Estudiante estudiante = new Estudiante(
+                            rs.getInt("estudiante_id"),
+                            rs.getString("estudiante_nombre"),
+                            rs.getString("estudiante_correo"),
+                            rs.getString("estudiante_telefono"),
+                            rs.getDate("estudiante_fecha_inscripcion").toLocalDate(),
+                            Nivel.valueOf(rs.getString("estudiante_nivel")),
+                            Tipo.valueOf(rs.getString("estudiante_tipo")),
+                            EstadoPersona.valueOf(rs.getString("estudiante_estado"))
+                    );
+
+                    Profesor profesor = new Profesor(
+                            rs.getInt("profesor_id"),
+                            rs.getString("profesor_nombre"),
+                            rs.getString("profesor_correo"),
+                            rs.getString("profesor_telefono"),
+                            rs.getBigDecimal("profesor_tarifa_hora"),
+                            EstadoPersona.valueOf(rs.getString("profesor_estado"))
+                    );
+
+                    Instrumento instrumento = new Instrumento(rs.getInt("instrumento_id"),
+                                    rs.getString("instrumento_nombre"));
+
+                    clases.add(new Clase(
+                            rs.getInt("clase_id"),
+                            estudiante,
+                            profesor,
+                            instrumento,
+                            rs.getDate("clase_fecha").toLocalDate(),
+                            rs.getTime("clase_hora_inicio").toLocalTime(),
+                            rs.getInt("clase_duracion"),
+                            EstadoClase.valueOf(rs.getString("clase_estado")),
+                            rs.getObject("clase_fecha_cancelacion", LocalDateTime.class),
+                            rs.getBigDecimal("clase_monto_cobrado")
+                    ));
+                }
+            }
+        }catch(SQLException ex) {
+            ex.printStackTrace();
+            throw new AccesoDatosException("No se pudo obtener la lista de clases. Intentelo mas tarde.", ex);
+        }
+        
+        return clases;
+    }
+    
+    @Override
     public Clase buscarPorId(int id) throws AccesoDatosException {
         String query = """
                       SELECT 

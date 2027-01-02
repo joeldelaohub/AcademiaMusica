@@ -152,7 +152,7 @@ public class PanelEstudiante extends javax.swing.JPanel {
         }
     }
     
-     public void filtrar(String texto) {
+    public void filtrar(String texto) {
         modelo.setRowCount(0);
         
         try {

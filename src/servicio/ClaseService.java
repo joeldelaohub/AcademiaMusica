@@ -58,6 +58,10 @@ public class ClaseService {
         return claseDAO.listar();
     }
     
+    public ArrayList<Clase> filtrar(String texto) throws AccesoDatosException {
+        return claseDAO.filtrar(texto);
+    }
+    
     public Clase buscarPorId(int idClase) throws AccesoDatosException {
         return claseDAO.buscarPorId(idClase);
     }

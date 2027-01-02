@@ -17,6 +17,7 @@ import modelo.EstadoClase;
  */
 public interface ClaseDAO {
     ArrayList<Clase> listar()throws AccesoDatosException;
+    ArrayList<Clase> filtrar(String texto)throws AccesoDatosException;
     ArrayList<Clase> listarClasesEstadoEstudiante(int idEstudiante, LocalDate fecha, EstadoClase estado) throws AccesoDatosException;
     ArrayList<Clase> listarClasesEstadoProfesor(int idProfesor, LocalDate fecha, EstadoClase estado) throws AccesoDatosException;
     ArrayList<Clase> listarClasesRangoFechaProfesor(int idProfesor, LocalDate fecha1, LocalDate fecha2) throws AccesoDatosException;

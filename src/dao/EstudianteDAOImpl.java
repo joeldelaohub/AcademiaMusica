@@ -130,7 +130,7 @@ public class EstudianteDAOImpl implements EstudianteDAO{
     @Override
     public Estudiante buscarPorCorreo(String correo) throws AccesoDatosException {
         String query = "SELECT * FROM estudiante WHERE correo = ?";
-        
+        Estudiante estudiante = null;
         try(Connection con = Conexion.conectar();
             PreparedStatement ps = con.prepareStatement(query)) {
             
@@ -139,7 +139,7 @@ public class EstudianteDAOImpl implements EstudianteDAO{
             try(ResultSet rs = ps.executeQuery()) {
             
                 if(rs.next()) {
-                    return new Estudiante(
+                    estudiante = new Estudiante(
                         rs.getInt("id"),
                         rs.getString("nombre"),
                         rs.getString("telefono"),
@@ -150,13 +150,13 @@ public class EstudianteDAOImpl implements EstudianteDAO{
                         EstadoPersona.valueOf( rs.getString("estado"))
                     );
                 }
+                
+                return estudiante;
             }
         }catch(SQLException ex) {
             ex.printStackTrace();
             throw new AccesoDatosException("No se pudo obtener el Estudiante. Intentelo mas tarde", ex);
         }
-        
-        return null;
     }
     
     @Override
