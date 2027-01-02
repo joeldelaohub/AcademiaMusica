@@ -21,6 +21,7 @@ import servicio.ClaseService;
 import servicio.EstudianteService;
 import servicio.InstrumentoService;
 import servicio.ProfesorService;
+import servicio.ReglaNegocioException;
 
 /**
  *
@@ -54,10 +55,10 @@ public class PanelClase extends javax.swing.JPanel {
                 return false;
             }
         };
-        JTablaProfesor.setModel(modelo);
+        JTablaClase.setModel(modelo);
         
         
-        JTablaProfesor.getColumnModel().getColumn(6).setCellRenderer(new DefaultTableCellRenderer(){
+        JTablaClase.getColumnModel().getColumn(6).setCellRenderer(new DefaultTableCellRenderer(){
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object v, boolean sel, boolean foc, int r, int c) {
@@ -126,7 +127,7 @@ public class PanelClase extends javax.swing.JPanel {
         btnFiltrar = new javax.swing.JButton();
         jTextField1 = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
-        JTablaProfesor = new javax.swing.JTable();
+        JTablaClase = new javax.swing.JTable();
         jPanel2 = new javax.swing.JPanel();
         btnProgramar = new javax.swing.JButton();
         btnMarcarRealizar = new javax.swing.JButton();
@@ -174,7 +175,7 @@ public class PanelClase extends javax.swing.JPanel {
 
         add(jPanel1, java.awt.BorderLayout.PAGE_START);
 
-        JTablaProfesor.setModel(new javax.swing.table.DefaultTableModel(
+        JTablaClase.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -185,7 +186,7 @@ public class PanelClase extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(JTablaProfesor);
+        jScrollPane1.setViewportView(JTablaClase);
 
         add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -196,8 +197,10 @@ public class PanelClase extends javax.swing.JPanel {
         btnProgramar.addActionListener(this::btnProgramarActionPerformed);
 
         btnMarcarRealizar.setText("Marcar como Realizada");
+        btnMarcarRealizar.addActionListener(this::btnMarcarRealizarActionPerformed);
 
         btnCancelar.setText("Cancelar Clase");
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -237,9 +240,53 @@ public class PanelClase extends javax.swing.JPanel {
         actualizarTabla();
     }//GEN-LAST:event_btnProgramarActionPerformed
 
+    private void btnMarcarRealizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarcarRealizarActionPerformed
+        // TODO add your handling code here:
+        int fila = JTablaClase.getSelectedRow();
+        
+        if(fila == -1) {
+            JOptionPane.showMessageDialog(this, "No se selecciono ninguna fila", "Fila invalida", JOptionPane.WARNING_MESSAGE);
+            
+        } else {
+            try {
+                Clase clase = claseServ.mostrarClases().get(fila);
+                
+                claseServ.marcarRealizadaClase(clase.getId());
+                
+                actualizarTabla();
+            }catch(AccesoDatosException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+            }catch(ReglaNegocioException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnMarcarRealizarActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        // TODO add your handling code here:
+        int fila = JTablaClase.getSelectedRow();
+        
+        if(fila == -1) {
+            JOptionPane.showMessageDialog(this, "No se selecciono ninguna fila", "Fila invalida", JOptionPane.WARNING_MESSAGE);
+            
+        } else {
+            try {
+                Clase clase = claseServ.mostrarClases().get(fila);
+                
+                claseServ.cancelarClase(clase.getId());
+                
+                actualizarTabla();
+            }catch(AccesoDatosException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+            }catch(ReglaNegocioException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnCancelarActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JTable JTablaProfesor;
+    private javax.swing.JTable JTablaClase;
     private javax.swing.JButton btnCancelar;
     private javax.swing.JButton btnFiltrar;
     private javax.swing.JButton btnMarcarRealizar;

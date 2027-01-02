@@ -253,47 +253,47 @@ public class JDProgramarClase extends javax.swing.JDialog {
 
     private void txtCorreoEstudianteFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCorreoEstudianteFocusLost
         // TODO add your handling code here:
-//        try {
-//             
-//            if(estudianteServ.buscarPorCorreo(txtCorreoEstudiante.getText().trim()) == null) {
-//                txtCorreoEstudiante.setBorder(BorderFactory.createLineBorder(Color.RED, 1));
-//                lblAvisoEstudiante.setForeground(Color.RED);
-//                lblAvisoEstudiante.setText("No existe ese estudiante");
-//                lblAvisoEstudiante.setVisible(true);
-//                
-//            }else {
-//                txtCorreoEstudiante.setBorder(BorderFactory.createLineBorder(Color.GREEN, 1));
-//                lblAvisoEstudiante.setForeground(Color.GREEN);
-//                lblAvisoEstudiante.setText("Estudiante Valido!");
-//                lblAvisoEstudiante.setVisible(true);
-//            }
-//            
-//        }catch(AccesoDatosException ex) {
-//            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
-//        }
+        try {
+             
+            if(estudianteServ.buscarPorCorreo(txtCorreoEstudiante.getText().trim()) == null) {
+                txtCorreoEstudiante.setBorder(BorderFactory.createLineBorder(Color.RED, 1));
+                lblAvisoEstudiante.setForeground(Color.RED);
+                lblAvisoEstudiante.setText("No existe ese estudiante");
+                lblAvisoEstudiante.setVisible(true);
+                
+            }else {
+                txtCorreoEstudiante.setBorder(BorderFactory.createLineBorder(Color.GREEN, 1));
+                lblAvisoEstudiante.setForeground(Color.GREEN);
+                lblAvisoEstudiante.setText("Estudiante Valido!");
+                lblAvisoEstudiante.setVisible(true);
+            }
+            
+        }catch(AccesoDatosException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_txtCorreoEstudianteFocusLost
 
     private void txtCorreoProfesorFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCorreoProfesorFocusLost
         // TODO add your handling code here:
         
-//        try {
-//             
-//            if(profeServ.buscarPorCorreo(txtCorreoProfesor.getText().trim()) == null) {
-//                txtCorreoProfesor.setBorder(BorderFactory.createLineBorder(Color.RED, 1));
-//                lblAvisoProfesor.setForeground(Color.RED);
-//                lblAvisoProfesor.setText("No existe ese profesor");
-//                lblAvisoProfesor.setVisible(true);
-//                
-//            }else {
-//                txtCorreoProfesor.setBorder(BorderFactory.createLineBorder(Color.GREEN, 1));
-//                lblAvisoProfesor.setForeground(Color.GREEN);
-//                lblAvisoProfesor.setText("Profesor Valido!");
-//                lblAvisoProfesor.setVisible(true);
-//            }
-//            
-//        }catch(AccesoDatosException ex) {
-//            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
-//        }
+        try {
+             
+            if(profeServ.buscarPorCorreo(txtCorreoProfesor.getText().trim()) == null) {
+                txtCorreoProfesor.setBorder(BorderFactory.createLineBorder(Color.RED, 1));
+                lblAvisoProfesor.setForeground(Color.RED);
+                lblAvisoProfesor.setText("No existe ese profesor");
+                lblAvisoProfesor.setVisible(true);
+                
+            }else {
+                txtCorreoProfesor.setBorder(BorderFactory.createLineBorder(Color.GREEN, 1));
+                lblAvisoProfesor.setForeground(Color.GREEN);
+                lblAvisoProfesor.setText("Profesor Valido!");
+                lblAvisoProfesor.setVisible(true);
+            }
+            
+        }catch(AccesoDatosException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_txtCorreoProfesorFocusLost
 
     private void btnFechaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFechaActionPerformed
