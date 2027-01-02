@@ -50,13 +50,14 @@ public class PanelClase extends javax.swing.JPanel {
         this.instrumentoServ = instrumentoServ;
         this.claseServ = claseService;
         
-        String[] columnas = {"Estudiante", "Profesor", 
+        String[] columnas = {"id","Estudiante", "Profesor", 
             "Instrumento", "fecha", "hora_inicio", "duracion", "estado", "Detalles"};
         
         time = new Timer(1000, e -> {
             String textoLimpio = txtBuscar.getText().trim();
             filtrar(textoLimpio);
         });
+        time.setRepeats(false);
         
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -85,7 +86,7 @@ public class PanelClase extends javax.swing.JPanel {
         JTablaClase.setModel(modelo);
         
         
-        JTablaClase.getColumnModel().getColumn(6).setCellRenderer(new DefaultTableCellRenderer(){
+        JTablaClase.getColumnModel().getColumn(7).setCellRenderer(new DefaultTableCellRenderer(){
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object v, boolean sel, boolean foc, int r, int c) {
@@ -124,6 +125,7 @@ public class PanelClase extends javax.swing.JPanel {
         try {
             for (Clase c: claseService.mostrarClases()) {
                 Object[] clase = {
+                    c.getId(),
                     c.getEstudiante().getNombre(),
                     c.getProfesor().getNombre(),
                     c.getInstrumento().getNombre(),
@@ -235,6 +237,11 @@ public class PanelClase extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        JTablaClase.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                JTablaClaseMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(JTablaClase);
 
         add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -342,6 +349,43 @@ public class PanelClase extends javax.swing.JPanel {
         // TODO add your handling code here:
         txtBuscar.setText("Buscar por una palabra");
     }//GEN-LAST:event_txtBuscarFocusLost
+
+    private void JTablaClaseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_JTablaClaseMouseClicked
+        // TODO add your handling code here:
+        if(evt.getClickCount() == 2) {
+            int fila = JTablaClase.getSelectedRow();
+            int columnaSeleccionada = JTablaClase.columnAtPoint(evt.getPoint());
+            
+            if(fila != -1 && columnaSeleccionada == 8) {
+               int filaModelo = JTablaClase.convertRowIndexToModel(fila);
+               Object rawId  = JTablaClase.getModel().getValueAt(filaModelo, 0);
+               
+               if(rawId == null) {
+                   JOptionPane.showMessageDialog(this, "La fila Seleccionada no tiene id");
+                   return;
+               }
+                
+               int id;
+               if(rawId instanceof Number) {
+                   id = ((Number) rawId).intValue();
+               } else {
+                   id = Integer.parseInt(rawId.toString().trim());
+               }
+               
+                try {
+                    Clase clase = claseServ.buscarPorId(id);
+                    
+                    DetalleClase dialogo = new DetalleClase((JFrame) SwingUtilities.getWindowAncestor(this), true, clase);
+                    dialogo.setLocationRelativeTo(this);
+                    dialogo.setVisible(true);
+                    
+                    actualizarTabla();
+                }catch(AccesoDatosException ex) {
+                    JOptionPane.showMessageDialog(this, ex.getMessage(), "Sin Resultados", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }
+    }//GEN-LAST:event_JTablaClaseMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

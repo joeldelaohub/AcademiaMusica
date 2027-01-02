@@ -57,6 +57,7 @@ public class ClaseDAOImpl implements ClaseDAO{
                        FROM clase c JOIN estudiante e ON c.id_estudiante = e.id 
                        JOIN profesor p ON c.id_profesor = p.id
                        JOIN instrumento i ON c.id_instrumento = i.id
+                       ORDER BY c.id
                        """;
         
         try(Connection con = Conexion.conectar();
